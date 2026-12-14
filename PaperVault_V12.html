@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="theme-color" content="#070a12">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>PaperVault V12 — Private Document Vault</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0d14;--panel:rgba(28,34,48,.66);--panel2:rgba(38,46,64,.58);--panel3:rgba(54,64,86,.58);--fg:#f5f7fc;--muted:#aab4c7;--accent:#a8c7ff;--accent2:#c8dcff;--line:rgba(211,224,255,.17);--danger:#ff9caa;--good:#a7e7c0;--shadow:0 22px 60px rgba(0,0,0,.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;overflow-x:hidden;background:radial-gradient(ellipse at 8% -10%,rgba(87,125,190,.34),transparent 42%),radial-gradient(ellipse at 100% 18%,rgba(133,108,184,.24),transparent 38%),var(--bg);color:var(--fg);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:0 0 40px}main{width:min(100% - 32px,820px);margin:0 auto;padding:34px 0 30px}
+.hero{padding:10px 2px 22px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent2);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px #a3e63588}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.05;letter-spacing:-.045em;margin:12px 0 9px;font-weight:850}.badge{display:inline-block;vertical-align:middle;margin:0 0 5px 8px;padding:5px 9px;border:1px solid #58783c;border-radius:999px;background:#24351d;color:var(--accent2);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.lede{max-width:670px;color:var(--muted);font-size:15px;margin:0}.privacy{display:flex;gap:10px;align-items:flex-start;padding:13px 15px;margin:18px 0 20px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.055);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#dcebdc;font-size:13px}.privacy strong{color:var(--accent2)}
+input[name="pvtab"]{position:absolute;opacity:0;pointer-events:none}.tabs{display:flex;gap:8px;padding:5px;width:max-content;max-width:100%;margin:0 0 16px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.045);backdrop-filter:blur(18px)}.tabs label{min-width:118px;text-align:center;padding:10px 22px;border-radius:999px;background:transparent;color:var(--muted);font-weight:750;cursor:pointer;margin:0;user-select:none;transition:background .16s,color .16s}.tabs label:active{transform:scale(.98)}
+#tab-enc:checked ~ .tabs label[for="tab-enc"],#tab-dec:checked ~ .tabs label[for="tab-dec"]{background:var(--accent);color:#14200d}#s1,#s2{display:none}#tab-enc:checked ~ #s1{display:block}#tab-dec:checked ~ #s2{display:block}.vitem{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.vitem .nm{font-weight:700;overflow-wrap:anywhere}.vitem .mt{font-size:13px;opacity:.7}.vitem button{padding:9px 14px}#vView img{max-width:100%;border-radius:12px;display:block;margin:10px 0}#vView pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));border:1px solid var(--line);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:21px;padding:clamp(16px,4vw,23px);margin-bottom:15px;box-shadow:var(--shadow)}
+label{display:block;margin:16px 0 7px;color:#e7eee8;font-weight:720;font-size:13px;letter-spacing:.01em}input,select,button{font:inherit;color:var(--fg)}input,select{width:100%;min-height:47px;padding:11px 13px;border-radius:12px;border:1px solid #344338;background:rgba(7,11,19,.48);outline:none}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #a3e63520}input[type=file]{padding:9px;border:1px dashed #526750;background:#0e1711;color:var(--muted)}input[type=password]{letter-spacing:.08em}select{cursor:pointer}button{cursor:pointer;font-weight:750;border:1px solid #3a4b3b;background:rgba(255,255,255,.075);padding:11px 17px;backdrop-filter:blur(16px);border-radius:999px;transition:transform .12s,background .15s,border-color .15s}button:active{transform:scale(.98)}button.go{background:var(--accent);border-color:var(--accent);color:#17210e;padding:13px 23px}button.go:hover{background:var(--accent2)}button:disabled{opacity:.55;cursor:wait}
+.mu{color:var(--muted);font-size:13px}.msg{margin-top:13px;font-weight:650;white-space:pre-line;font-size:13px}.err{color:var(--danger)}.ok{color:var(--good)}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.row button{flex:1;min-width:140px}.nudge{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.nudge button{padding:9px 13px;min-width:44px}.nudge button.sel{background:var(--accent);color:#17210e;border-color:var(--accent)}
+.filemeta{margin:7px 1px 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere;min-height:18px}.hint{margin:9px 0 0;color:var(--muted);font-size:12px}.section-head{font-size:16px;font-weight:800;margin:0 0 4px}.warn{background:#321d19;color:#ffc4ad;border:1px solid #714132;border-radius:14px;padding:12px;margin:10px 0;font-weight:600}
+a{color:var(--accent2);overflow-wrap:anywhere}canvas{max-width:100%;border:1px solid var(--line);background:#fff;border-radius:12px}#out img{width:100%;height:auto;display:block;border:1px solid var(--line);background:#fff;border-radius:12px;margin:12px 0}#dbg{max-width:100%;height:auto;touch-action:pan-y;display:block;margin:8px auto 0}#pp{display:none}
+.footer{padding:8px 3px 0;color:#77877a;font-size:11px;text-align:center}
+
+/* V12 professional additions */
+.tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool-tile{border:1px solid var(--line);background:rgba(255,255,255,.055);backdrop-filter:blur(18px);border-radius:17px;padding:14px;min-width:0}
+.tool-tile h3{font-size:14px;margin:0 0 5px}.tool-tile p{margin:0;color:var(--muted);font-size:12px}
+.tool-tile input{margin-top:9px}.tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tool-actions button{flex:1;min-width:120px}
+.stat{font-variant-numeric:tabular-nums;color:var(--accent2);font-weight:800}
+.light-mode{color-scheme:light;--bg:#eef2f9;--panel:rgba(255,255,255,.78);--panel2:rgba(255,255,255,.62);--panel3:#e7edf8;--fg:#182236;--muted:#5d6b82;--line:rgba(73,95,133,.18);--accent:#477bd5;--accent2:#3268c5;--danger:#b42338;--good:#237a50;--shadow:0 16px 40px rgba(37,55,88,.10)}
+.light-mode html,.light-mode body{background:var(--bg);color:var(--fg)}
+.light-mode .card{background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.56));backdrop-filter:blur(24px)}
+.light-mode input,.light-mode select{background:#fff;color:#172018;border-color:#cbd7c8}
+.light-mode .tabs{background:rgba(255,255,255,.58)}.light-mode .privacy{background:rgba(255,255,255,.65);color:#25344e}.light-mode input,.light-mode select{background:rgba(255,255,255,.72)}
+@media(max-width:520px){.tools-grid{grid-template-columns:1fr}}
+
+@media(max-width:520px){main{width:min(100% - 22px,820px);padding-top:22px}.tabs{width:100%}.tabs label{flex:1;min-width:0;padding:10px 14px}.row button{min-width:100%}.card{border-radius:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+@page{size:A4;margin:0}@media print{body>*:not(#pp){display:none!important}#pp{display:block}#pp img{width:210mm;height:297mm;display:block}}
+
+/* ===== V12.5 Soft Glass + Gradient theme ===== */
+:root{--g1:#6ea8ff;--g2:#9b7bff;--g3:#ff7ac8;--glass:rgba(255,255,255,.10);--glass-hi:rgba(255,255,255,.38);--glass-edge:rgba(255,255,255,.18)}
+html,body{background:#070a12;background-attachment:fixed}
+body:before,body:after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.95;pointer-events:none}
+body:before{width:70vmax;height:70vmax;left:-25vmax;top:-30vmax;background:radial-gradient(circle at 30% 30%,#4b7cff,#6a4bff 45%,transparent 70%);animation:pvDrift1 22s ease-in-out infinite alternate}
+body:after{width:60vmax;height:60vmax;right:-25vmax;bottom:-25vmax;background:radial-gradient(circle at 60% 60%,#ff6ac1,#7b5cff 50%,transparent 72%);animation:pvDrift2 26s ease-in-out infinite alternate}
+@keyframes pvDrift1{to{transform:translate3d(14vmax,10vmax,0) scale(1.12)}}
+@keyframes pvDrift2{to{transform:translate3d(-12vmax,-9vmax,0) scale(1.1)}}
+h1 span[style]{background:linear-gradient(100deg,var(--g1),var(--g2) 55%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}
+.badge{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid var(--glass-edge);color:#fff;backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%)}
+.eyebrow:before{background:linear-gradient(135deg,var(--g1),var(--g3));box-shadow:0 0 16px #8f7bffaa}
+.card,.privacy,.tool-tile,.tabs{position:relative;background:linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 55%,rgba(255,255,255,.09));border:1px solid var(--glass-edge);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(255,255,255,.05),0 18px 50px rgba(5,8,25,.38)}
+.card{border-radius:26px}.tool-tile{border-radius:20px}.privacy{border-radius:20px}
+.card:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 70% at 15% -10%,rgba(255,255,255,.22),transparent 55%)}
+.card>*{position:relative}
+.tabs{padding:5px;box-shadow:inset 0 1px 0 var(--glass-hi),0 10px 30px rgba(5,8,25,.3)}
+.tabs label{transition:background .25s,color .25s,box-shadow .25s}
+#tab-enc:checked ~ .tabs label[for="tab-enc"],#tab-dec:checked ~ .tabs label[for="tab-dec"]{background:linear-gradient(135deg,var(--g1),var(--g2) 60%,var(--g3));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 20px rgba(122,100,255,.45)}
+input,select{background:rgba(255,255,255,.07);border:1px solid var(--glass-edge);border-radius:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+input:focus,select:focus{border-color:#9ab8ff;box-shadow:0 0 0 4px rgba(120,150,255,.28),inset 0 1px 2px rgba(0,0,0,.2)}
+input[type=file]{border:1px dashed rgba(255,255,255,.32);background:rgba(255,255,255,.05);border-radius:16px}
+select option{background:#1b2133;color:#f5f7fc}
+button{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.07));border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(5,8,25,.28);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);transition:transform .15s,box-shadow .2s,filter .2s}
+button:hover{filter:brightness(1.12)}button:active{transform:scale(.97)}
+button.go{background:linear-gradient(135deg,#5b9bff,#8a6cff 55%,#ff74c4);border-color:rgba(255,255,255,.35);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 28px rgba(125,100,255,.5)}
+button.go:hover{background:linear-gradient(135deg,#6ea8ff,#9b7bff 55%,#ff86cd)}
+.nudge button.sel{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+.vitem{border-top:1px solid var(--glass-edge)}
+.warn{background:linear-gradient(135deg,rgba(255,140,110,.22),rgba(255,90,140,.14));border:1px solid rgba(255,170,150,.35);backdrop-filter:blur(16px);border-radius:16px}
+a{color:#bcd2ff}
+canvas,#out img{border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.stat{background:linear-gradient(100deg,var(--g1),var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
+body.light-mode:before,body.light-mode:after{opacity:.5}
+.light-mode .card,.light-mode .tool-tile,.light-mode .privacy,.light-mode .tabs{background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.45));border-color:rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 14px 40px rgba(60,80,140,.18)}
+.light-mode button{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55));color:#182236}
+.light-mode button.go{color:#fff}
+body.light-mode{background:#e9eefb;color:#182236}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.tool-tile,.privacy,.tabs{background:rgba(32,40,62,.92)}}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none}}
+
+/* progress bar */
+.pbar{position:relative;height:26px;margin:12px 0 4px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.08);border:1px solid var(--glass-edge,rgba(255,255,255,.18));box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.pbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:14px;background:linear-gradient(90deg,#5b9bff,#8a6cff 60%,#ff74c4);box-shadow:0 0 14px rgba(140,110,255,.7);transition:width .18s ease}
+.pbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pbar[hidden],#a4Opts[hidden],.a4only[hidden],.pvonly[hidden]{display:none}
+
+/* video */
+.kind{display:flex;gap:8px}.kind button{flex:1}.kind button.sel{background:linear-gradient(135deg,var(--g1),var(--g2) 60%,var(--g3));color:#fff}
+.vplay{display:block;width:100%;max-height:60vh;margin:12px 0 4px;border-radius:16px;background:#000}.vplay[hidden]{display:none}
+</style><style id="glass">
+/* PaperVault glass: One UI 9 / liquid-glass look, GPU-cheap (blur only on a few big surfaces) */
+:root{--g1:#4da3ff;--g2:#7c8cff;--g3:#b98cff;--edge:rgba(255,255,255,.24);--hi:rgba(255,255,255,.55);--r:30px}
+*{-webkit-tap-highlight-color:transparent}
+html,body{background:#070b14!important;background-attachment:scroll!important}
+body{background:transparent!important}
+body::before{content:"";position:fixed;inset:0;width:auto;height:auto;left:0;top:0;right:0;bottom:0;z-index:-1;border-radius:0;filter:none!important;opacity:1!important;animation:none!important;pointer-events:none;
+background:radial-gradient(70% 45% at 8% 0%,rgba(64,122,255,.42),transparent 72%),radial-gradient(60% 45% at 100% 22%,rgba(150,104,255,.30),transparent 72%),radial-gradient(70% 45% at 40% 100%,rgba(40,190,210,.20),transparent 72%),#070b14}
+body::after{display:none!important}
+*{backdrop-filter:none;-webkit-backdrop-filter:none}
+.card,.privacy,.tabs{background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 58%,rgba(255,255,255,.10));border:1px solid var(--edge);backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);box-shadow:inset 0 1px 0 var(--hi),inset 0 -1px 0 rgba(255,255,255,.07),0 10px 26px rgba(3,6,20,.38);transform:translateZ(0)}
+.card{border-radius:var(--r)}.privacy{border-radius:24px}.tabs{border-radius:999px}
+.tool-tile,.vitem{background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.05));border:1px solid var(--edge);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.34);content-visibility:auto;contain-intrinsic-size:auto 130px}
+input,select{background:rgba(255,255,255,.07);border:1px solid var(--edge);border-radius:18px;box-shadow:inset 0 1px 2px rgba(0,0,0,.28)}
+input[type=file]{border:1px dashed rgba(255,255,255,.34);border-radius:20px;background:rgba(255,255,255,.05)}
+button{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border:1px solid var(--edge);border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(3,6,20,.28);transition:transform .12s ease;will-change:auto}
+button:active{transform:scale(.965)}
+button.go,.kind button.sel,#tab-enc:checked ~ .tabs label[for="tab-enc"],#tab-dec:checked ~ .tabs label[for="tab-dec"]{background:linear-gradient(135deg,var(--g1),var(--g2) 62%,var(--g3));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px rgba(92,120,255,.4)}
+.tabs label{border-radius:999px;transition:background .2s,color .2s}
+.badge{background:rgba(255,255,255,.14);border:1px solid var(--edge);color:#fff}
+body.light-mode::before{background:radial-gradient(70% 45% at 8% 0%,rgba(110,160,255,.45),transparent 72%),radial-gradient(60% 45% at 100% 22%,rgba(190,150,255,.38),transparent 72%),radial-gradient(70% 45% at 40% 100%,rgba(120,220,230,.30),transparent 72%),#eaf0fb}
+body.light-mode{color:#182236}
+.light-mode .card,.light-mode .privacy,.light-mode .tabs{background:linear-gradient(155deg,rgba(255,255,255,.80),rgba(255,255,255,.42));border-color:rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 10px 28px rgba(60,80,140,.16)}
+.light-mode .tool-tile,.light-mode .vitem{background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff}
+.light-mode input,.light-mode select{background:rgba(255,255,255,.75);border-color:rgba(120,140,190,.28)}
+.light-mode button{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6));color:#182236;border-color:rgba(255,255,255,.9)}
+.light-mode button.go,.light-mode .kind button.sel{color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pwtog{margin:6px 0 0;padding:4px 14px;font-size:12px;min-height:0;width:auto}
+</style>
+</head><body>
+<main>
+<header class="hero">
+  <div class="eyebrow">Offline-first document technology</div>
+  <h1>PaperVault <span style="color:var(--accent)">V12</span> <span class="badge">Private Edition</span></h1>
+  <p class="lede">Preserve original files as a secure encrypted .pv file or a printable A4 page.</p>
+</header>
+<div id="jsWarn" class="warn">JavaScript is blocked in this viewer. Open this file in a modern browser such as Chrome to use PaperVault.</div>
+<div class="privacy"><span aria-hidden="true">◆</span><div><strong>Private by design.</strong> Processing happens locally in your browser. PaperVault does not upload your files to a server. Password protection uses browser cryptography when available.</div></div>
+
+<input type="radio" name="pvtab" id="tab-enc" checked>
+<input type="radio" name="pvtab" id="tab-dec">
+<div class="tabs">
+  <label for="tab-enc">Encode</label>
+  <label for="tab-dec">Decode</label>
+</div>
+
+<section id="s1">
+<div class="card">
+<div class="kind" role="group" aria-label="What to encode"><button type="button" id="kindFile" class="sel" aria-pressed="true">Photo / File</button><button type="button" id="kindVideo" aria-pressed="false">Video</button></div>
+<label for="ef" id="efLabel">Photo or any file</label><input type="file" id="ef"><div class="filemeta" id="efMeta">No file selected</div><div id="efPreview"></div><p class="mu" id="efHelp">Any file works. It is stored byte-for-byte and restored exactly when you open the .pv file.</p>
+<div id="a4Opts" hidden>
+<label>A4 Dot Density (higher capacity = sharper photo)</label>
+<select id="cs">
+  <option value="auto" selected>Auto – choose the best fit</option>
+  <option value="20">Mobile · 1.70 mm – easiest to scan</option>
+  <option value="16">Balanced · 1.35 mm</option>
+  <option value="13">Sharp · 1.10 mm</option>
+  <option value="11">Fine · 0.93 mm</option>
+  <option value="9">Ultra · 0.76 mm – smallest dots, highest capacity</option>
+</select>
+<label>Auto: quality you accept losing for fewer dots</label>
+<select id="qt">
+  <option value="0.5" selected>Same look (≤0.5 dB loss)</option>
+  <option value="1">Nearly same (≤1 dB loss)</option>
+  <option value="2">Easier scan (≤2 dB loss)</option>
+</select>
+<label>Photo Clarity Mode</label>
+<select id="pm">
+  <option value="original" selected>Original file – lossless, no re-encoding (recommended)</option>
+  <option value="gray">Crisp Grayscale – optimized for text and diagrams (lossy)</option>
+  <option value="color">Full Color – optimized image (may be lossy)</option>
+</select>
+<label for="resolution">A4 resolution (for A4 page output)</label><select id="resolution"><option value="300" selected>A4 · 300 DPI (2480 × 3508)</option><option value="4k">A4 · 4K long edge (2715 × 3840)</option></select>
+</div>
+
+<label for="outputFormat">Generated output</label><select id="outputFormat"><option value="pv" selected>Secure encrypted .pv file (password required · opens only in PaperVault V12)</option><option value="png">A4 page (printable image · single page)</option></select>
+<label for="ep">Password (required for Secure .pv · optional for A4)</label><input type="password" id="ep" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="At least 8 characters for Secure .pv"><p class="hint">Use a strong, memorable password. The password is not stored by PaperVault.</p>
+<p class="mu a4only" style="margin:8px 0 0" hidden>Error protection is locked to <strong>Smart RS ECC</strong>. Tip: Crop tightly around the object before uploading so all A4 bytes go into the numbers.</p>
+<p class="mu pvonly" style="margin:8px 0 0">Secure .pv handles files up to <strong>500 MB</strong> in pieces. Same file saved again replaces the old one (no “(1)” copies).</p>
+<div class="row"><button type="button" class="go" id="eb">Create output</button></div>
+<div class="pbar" id="encBar" hidden><i></i><span></span></div>
+<div id="es" class="msg"></div>
+</div>
+<div id="eo" hidden class="card">
+<div id="pagePreview"><canvas id="pg"></canvas></div>
+<div id="pvBox" hidden><p class="mu" style="margin:8px 0 4px">Preview of the photo that decoding gives back:</p><img id="pv" alt="" style="max-width:100%;border:1px solid var(--bd);border-radius:6px"></div>
+<div class="row"><button type="button" id="pr">Print (A4, 100%)</button><button type="button" class="go" id="dl">Download</button><button type="button" id="sh">Share generated file</button></div>
+<p class="mu" id="pageInfo"></p>
+</div>
+</section>
+
+<section id="s2">
+<div class="card">
+<label for="df">PaperVault .pv file (any file or video), or photo / scan of a printed page</label><input type="file" id="df" accept="image/*,.pv,application/octet-stream"><div class="filemeta" id="dfMeta">No scan selected</div>
+<p class="mu">Decodes Smart RS ECC (v4 &amp; v3) and legacy PV pages. Select a <strong>.pv</strong> file (enter its password below) to restore everything instantly, or a photo of a printed A4 page.</p>
+<label for="dp">Password (if the page is protected)</label><input type="password" id="dp" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+<div class="row"><button type="button" class="go" id="db">Decode</button></div>
+<div class="pbar" id="decBar" hidden><i></i><span></span></div>
+<div id="ds" class="msg"></div>
+</div>
+
+<div id="adjCard" class="card" hidden>
+<p class="section-head">Frame check &amp; corner correction</p>
+<p class="mu" style="margin:4px 0">Swipe outside the handles to scroll normally. Drag handles 1–4 onto the 4 outer black corners (or tap a number + arrows), then tap Re-Decode.</p>
+<canvas id="dbg"></canvas>
+<div class="nudge">
+  <span class="mu" style="font-weight:600">Corner:</span>
+  <button type="button" class="cSel sel" data-i="0">1</button>
+  <button type="button" class="cSel" data-i="1">2</button>
+  <button type="button" class="cSel" data-i="2">3</button>
+  <button type="button" class="cSel" data-i="3">4</button>
+  <button type="button" id="nL">◀</button>
+  <button type="button" id="nU">▲</button>
+  <button type="button" id="nD">▼</button>
+  <button type="button" id="nR">▶</button>
+</div>
+<div class="row">
+  <button type="button" class="go" id="rdb">Re-Decode</button>
+  <button type="button" id="rstC">Reset Corners</button>
+</div>
+</div>
+
+<div id="out" class="card" hidden></div>
+</section>
+
+<section class="card" id="v8Tools">
+ <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+  <div><p class="section-head">V12 Professional Tools</p><p class="mu" style="margin:3px 0 0">Useful offline utilities for safer document storage.</p></div>
+  <button type="button" id="themeBtn">☀ Light theme</button>
+ </div>
+ <div class="tools-grid" style="margin-top:14px">
+  <div class="tool-tile"><h3>Batch Encode</h3><p>Select multiple files. PaperVault will create a separate output (Secure .pv or A4 page) for each file, using the selected output and password.</p><input type="file" id="batchFiles" accept="image/*" multiple><div class="tool-actions"><button type="button" id="batchBtn">Start batch</button></div><div class="msg" id="batchMsg" aria-live="polite"></div></div>
+  <div class="tool-tile"><h3>Capacity Calculator</h3><p>Estimate the raw payload capacity for each A4 dot density.</p><label for="capDensity">Dot density</label><select id="capDensity"><option value="9">Ultra · 0.76 mm</option><option value="11">Fine · 0.93 mm</option><option value="13" selected>Sharp · 1.10 mm</option><option value="16">Balanced · 1.35 mm</option><option value="20">Mobile · 1.70 mm</option></select><p style="margin-top:9px">Estimated capacity: <span class="stat" id="capResult">—</span></p></div>
+  <div class="tool-tile"><h3>SHA-256 Integrity Check</h3><p>Calculate a file fingerprint. Compare it after transfer to verify byte-for-byte identity.</p><input type="file" id="hashFile"><div class="tool-actions"><button type="button" id="hashBtn">Calculate SHA-256</button><button type="button" id="copyHashBtn" disabled>Copy hash</button></div><p id="hashResult" style="margin-top:9px;overflow-wrap:anywhere" aria-live="polite">No hash calculated.</p></div>
+  <div class="tool-tile"><h3>Session Report</h3><p>Export a local text report containing app version, browser time and the latest integrity hash.</p><div class="tool-actions"><button type="button" id="reportBtn">Export TXT report</button></div><p class="mu" id="reportMsg" style="margin-top:8px"></p></div>
+ </div>
+ <p class="hint">Privacy: all tools run locally in this browser. SHA-256 checks file identity; it does not restore image quality or replace the built-in ECC/CRC protection.</p>
+</section>
+
+<div class="footer">PaperVault V12 · Local processing</div>
+</main>
+<div id="pp"><img id="ppi" alt=""></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const fmtBytes=n=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(2)} MB`;
+function showFileMeta(inputId,metaId,empty){const f=$(inputId).files&&$(inputId).files[0];$(metaId).textContent=f?`${f.name} · ${fmtBytes(f.size)}${f.type?` · ${f.type}`:''}`:empty;}
+$('#ef').addEventListener('change',()=>showFileMeta('#ef','#efMeta','No file selected'));
+$('#df').addEventListener('change',()=>showFileMeta('#df','#dfMeta','No scan selected'));
+function enableDrop(inputId){const el=$(inputId);const host=el.parentElement;['dragenter','dragover'].forEach(n=>host.addEventListener(n,e=>{e.preventDefault();host.style.borderColor='var(--accent)'}));['dragleave','drop'].forEach(n=>host.addEventListener(n,e=>{e.preventDefault();host.style.borderColor=''}));host.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);el.files=dt.files;el.dispatchEvent(new Event('change',{bubbles:true}))});}
+enableDrop('#ef');enableDrop('#df');
+const wEl=$('#jsWarn');if(wEl)wEl.remove();
+
+/* Strict A4 @ 300 DPI (210 x 297 mm) */
+const PW=2480,PH=3508,FR=3,GAP=2,EDGE=FR+GAP;
+const V4_MX=70,V4_TOP=135,V4_BOT=95;
+const V1_MX=120,V1_TOP=260,V1_BOT=200;
+
+const say=(s,m,ok)=>{const e=$(s);e.textContent=m;e.className='msg '+(ok?'ok':'err')};
+const yieldUI=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
+
+const makeLay=(cell,mx,top,bot,v)=>{
+ const C=Math.floor((PW-2*mx)/cell),R=Math.floor((PH-top-bot)/cell),w=C-2*EDGE,h=R-2*EDGE,T=w*h;
+ return{cell,C,R,w,h,T,mx,top,bot,v};
+};
+const layV4=cell=>makeLay(cell,V4_MX,V4_TOP,V4_BOT,4);
+const layV1=cell=>makeLay(cell,V1_MX,V1_TOP,V1_BOT,1);
+const AUTO_CELLS=[20,16,13,11,9];
+const ALL_LAYOUTS=[
+ ...[13,16,11,20,9,26,32].map(layV4),
+ ...[15,18,12,22,10].map(layV1)
+];
+
+async function loadImage(file){
+ if(window.createImageBitmap){
+  try{
+   const bmp=await createImageBitmap(file);
+   if(bmp.width*bmp.height>40000000){if(bmp.close)bmp.close();throw new Error('Image dimensions exceed the 40-megapixel safety limit. Resize the image and try again.');}
+   return bmp;
+  }catch(e){if(e&&e.message&&e.message.includes('40-megapixel'))throw e;}
+ }
+ return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);if(img.naturalWidth*img.naturalHeight>40000000){rej(new Error('Image dimensions exceed the 40-megapixel safety limit. Resize the image and try again.'));return;}res(img)};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Could not open image file.'))};
+  img.src=url;
+ });
+}
+
+/* Crypto */
+function needCrypto(){if(!globalThis.crypto||!globalThis.crypto.subtle)throw new Error('Password protection requires a secure browser context (HTTPS or localhost). Leave the password blank or open PaperVault from a secure local/web origin.')}
+async function key(pw,salt,use){needCrypto();const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,[use])}
+async function enc(pw,d){const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));return cat(s,iv,new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pw,s,'encrypt'),d)))}
+async function dec(pw,d){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},await key(pw,d.slice(0,16),'decrypt'),d.slice(28)))}
+
+/* Reed-Solomon GF(256) with Erasure + Error Decoding */
+const GF_EXP=new Uint8Array(512),GF_LOG=new Uint8Array(256);
+(()=>{let x=1;for(let i=0;i<255;i++){GF_EXP[i]=x;GF_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}for(let i=255;i<512;i++)GF_EXP[i]=GF_EXP[i-255]})();
+const gfMul=(a,b)=>(a&&b)?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0;
+const gfDiv=(a,b)=>a?GF_EXP[(GF_LOG[a]-GF_LOG[b]+255)%255]:0;
+const RS_GEN={};
+function getGen(nsym){
+ if(RS_GEN[nsym])return RS_GEN[nsym];
+ let g=Uint8Array.of(1);
+ for(let i=0;i<nsym;i++){
+  const ng=new Uint8Array(g.length+1),r=GF_EXP[i];
+  for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=gfMul(g[j],r)}
+  g=ng;
+ }
+ return RS_GEN[nsym]=g;
+}
+function rsEncode(msg,nsym){
+ const g=getGen(nsym),out=new Uint8Array(msg.length+nsym);out.set(msg);
+ for(let i=0;i<msg.length;i++){const c=out[i];if(c)for(let j=1;j<g.length;j++)out[i+j]^=gfMul(g[j],c)}
+ out.set(msg);return out;
+}
+function rsDecode(cw,nsym,erasureByteIdxs){
+ const n=cw.length,S=new Uint8Array(nsym);let hasErr=0;
+ for(let i=0;i<nsym;i++){let y=cw[0],x=GF_EXP[i];for(let j=1;j<n;j++)y=gfMul(y,x)^cw[j];S[i]=y;if(y)hasErr=1}
+ if(!hasErr)return cw.slice(0,n-nsym);
+ const eras=erasureByteIdxs||[],eLen=eras.length;
+ if(eLen>nsym)return null;
+ let C=[1];
+ for(const idx of eras){
+  const p=n-1-idx;if(p<0||p>=n)return null;
+  const X=GF_EXP[p%255],nc=new Array(C.length+1).fill(0);
+  for(let j=0;j<C.length;j++){nc[j]^=C[j];nc[j+1]^=gfMul(C[j],X)}
+  C=nc;
+ }
+ let B=C.slice(),L=eLen,m=1,b=1;
+ for(let i=eLen;i<nsym;i++){
+  let d=S[i];for(let j=1;j<=L;j++)d^=gfMul(C[j],S[i-j]);
+  if(!d){m++}else{
+   const T=C.slice(),coef=gfDiv(d,b);
+   while(C.length<B.length+m)C.push(0);
+   for(let j=0;j<B.length;j++)C[j+m]^=gfMul(coef,B[j]);
+   if(2*L<=i+eLen){L=i+1+eLen-L;B=T;b=d;m=1}else m++;
+  }
+ }
+ if(2*L-eLen>nsym)return null;
+ const errPos=[];
+ for(let p=0;p<n;p++){
+  const xInv=GF_EXP[(255-p)%255];let v=C[0],xp=1;
+  for(let j=1;j<=L;j++){xp=gfMul(xp,xInv);v^=gfMul(C[j],xp)}
+  if(!v)errPos.push(p);
+ }
+ if(errPos.length!==L)return null;
+ const om=new Uint8Array(nsym);
+ for(let k=0;k<nsym;k++){let v=0;for(let j=0;j<=L&&j<=k;j++)v^=gfMul(C[j],S[k-j]);om[k]=v}
+ const out=cw.slice();
+ for(const p of errPos){
+  const xInv=GF_EXP[(255-p)%255],X=GF_EXP[p%255];
+  let num=0,den=0,xp=1;
+  for(let j=0;j<nsym;j++){num^=gfMul(om[j],xp);xp=gfMul(xp,xInv)}
+  xp=1;
+  for(let j=1;j<=L;j+=2){den^=gfMul(C[j],xp);xp=gfMul(xp,gfMul(xInv,xInv))}
+  if(!den)return null;
+  out[n-1-p]^=gfMul(X,gfDiv(num,den));
+ }
+ for(let i=0;i<nsym;i++){let y=out[0],x=GF_EXP[i];for(let j=1;j<n;j++)y=gfMul(y,x)^out[j];if(y)return null}
+ return out.slice(0,n-nsym);
+}
+
+/* Container (Always Smart RS ECC P2 on Encode) */
+function pack(name,mime,data){const e=new TextEncoder(),n=e.encode(name).slice(0,200),m=e.encode(mime).slice(0,100);return cat(Uint8Array.of(n.length),n,Uint8Array.of(m.length),m,data)}
+function unpack(b){if(b.length<3)throw new Error('Corrupt payload');const d=new TextDecoder(),nl=b[0];if(2+nl>b.length)throw new Error('Corrupt header');const ml=b[1+nl];if(2+nl+ml>b.length)throw new Error('Corrupt mime');return{name:d.decode(b.slice(1,1+nl)),mime:d.decode(b.slice(2+nl,2+nl+ml)),data:b.slice(2+nl+ml)}}
+function mkP2(body,flags){
+ const h=new Uint8Array(11),v=new DataView(h.buffer);
+ h[0]=0x50;h[1]=0x32;h[2]=flags;v.setUint32(3,body.length);v.setUint32(7,crc(body));
+ const hRS=rsEncode(h,12);
+ const nb=Math.max(1,Math.ceil(body.length/223)),base=Math.floor(body.length/nb),ext=body.length%nb;
+ const cws=[];let off=0;
+ for(let b=0;b<nb;b++){const dl=base+(b<ext?1:0);cws.push(rsEncode(body.slice(off,off+dl),32));off+=dl}
+ const maxCw=base+(ext?1:0)+32,inter=new Uint8Array(body.length+nb*32);let p=0;
+ for(let c=0;c<maxCw;c++)for(let b=0;b<nb;b++)if(c<cws[b].length)inter[p++]=cws[b][c];
+ return cat(hRS,inter);
+}
+function toBits(b){const o=new Uint8Array(b.length*8);for(let i=0;i<b.length;i++)for(let k=0;k<8;k++)o[i*8+k]=(b[i]>>(7-k))&1;return o}
+function fromBits(bits,n){const o=new Uint8Array(n);for(let i=0;i<n*8;i++)if(bits[i])o[i>>3]|=1<<(7-(i&7));return o}
+
+/* Multi-page container v1: each printed page is independently RS-protected and optionally AES-GCM encrypted. */
+const PVMP_MAGIC=Uint8Array.of(0x50,0x56,0x4d,0x50);
+const pvParts=new Map();
+function makePartData(id,index,count,total,chunk){
+ const h=new Uint8Array(30);h.set(PVMP_MAGIC,0);h.set(id,4);const v=new DataView(h.buffer);
+ v.setUint16(20,index);v.setUint16(22,count);v.setUint32(24,total);v.setUint16(28,crc(chunk)&0xffff);
+ return cat(h,chunk);
+}
+function parsePartData(d){
+ if(d.length<30||!PVMP_MAGIC.every((x,i)=>d[i]===x))return null;
+ const v=new DataView(d.buffer,d.byteOffset,d.byteLength),chunk=d.slice(30);
+ if((crc(chunk)&0xffff)!==v.getUint16(28))throw new Error('This page part failed its checksum. Scan it again.');
+ return{id:Array.from(d.slice(4,20),x=>x.toString(16).padStart(2,'0')).join(''),index:v.getUint16(20),count:v.getUint16(22),total:v.getUint32(24),chunk};
+}
+function maxP2Body(layout){
+ const cap=Math.floor(layout.T/8);let lo=0,hi=cap;
+ while(lo<hi){const m=Math.ceil((lo+hi)/2);if(mkP2(new Uint8Array(m),0).length<=cap)lo=m;else hi=m-1}
+ return lo;
+}
+
+/* V12.2: optional whole-file deflate (flag bit 2). Only used when it actually makes the file smaller. */
+async function pvDeflate(u8){return streamBytes(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw')))}
+async function pvInflate(u8){return streamBytes(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw')))}
+async function pvMaybeCompress(u8){
+ if(!('CompressionStream' in window))return{data:u8,z:0};
+ try{const c=await pvDeflate(u8);return c.length<u8.length*0.97?{data:c,z:2}:{data:u8,z:0}}catch(_){return{data:u8,z:0}}
+}
+let pvBodies=[],pvSecret='';
+async function makeMultiPages(file,layout,password,rawIn,zf){
+ pvBodies=[];
+ const raw=rawIn||new Uint8Array(await file.arrayBuffer()),id=crypto.getRandomValues(new Uint8Array(16));
+ const bodyMax=maxP2Body(layout),overhead=30+1+new TextEncoder().encode(file.name).slice(0,200).length+1+new TextEncoder().encode(file.type||'application/octet-stream').slice(0,100).length+(password?44:0);
+ const chunkSize=bodyMax-overhead;
+ if(chunkSize<256)throw new Error('Selected dot density leaves too little space per page. Choose a denser layout.');
+ const count=Math.ceil(raw.length/chunkSize);if(count>65535)throw new Error('This file requires too many pages for one PaperVault set.');
+ const pages=[];
+ for(let i=0;i<count;i++){
+  const chunk=raw.slice(i*chunkSize,Math.min(raw.length,(i+1)*chunkSize));
+  let body=pack(file.name,file.type||'application/octet-stream',makePartData(id,i,count,raw.length,chunk));
+  if(password)body=await enc(password,body);
+  pvBodies.push({flags:(password?1:0)|(zf||0),body});
+  const encoded=mkP2(body,(password?1:0)|(zf||0));
+  if(encoded.length>Math.floor(layout.T/8))throw new Error('Internal page-capacity check failed. No output was generated.');
+  pages.push(encoded);
+ }
+ return pages;
+}
+
+/* ENCODE: Binary-search highest possible resolution (tries exact uploaded resolution first!) */
+let bestMime=null;
+async function pickImageMime(){
+ if(bestMime)return bestMime;
+ const c=document.createElement('canvas');c.width=4;c.height=4;
+ for(const m of['image/avif','image/webp']){
+  const ok=await new Promise(r=>c.toBlob(b=>r(!!b&&b.type===m),m,0.5));
+  if(ok){bestMime=m;return m}
+ }
+ return bestMime='image/jpeg';
+}
+
+/* ---- v5 pipeline: clean master -> candidates -> quality optimizer ---- */
+function stepDown(src,tw,th){
+ let cur=src,cw=src.width,ch=src.height;
+ while(cw>tw*2||ch>th*2){
+  const nw=Math.max(tw,Math.ceil(cw/2)),nh=Math.max(th,Math.ceil(ch/2));
+  const c=document.createElement('canvas');c.width=nw;c.height=nh;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(cur,0,0,nw,nh);
+  cur=c;cw=nw;ch=nh;
+ }
+ const c=document.createElement('canvas');c.width=tw;c.height=th;
+ const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,tw,th);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(cur,0,0,tw,th);
+ return c;
+}
+function makeMaster(bmp,isGray){
+ const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+ const c=stepDown(bmp,Math.max(1,Math.round(bmp.width*s)),Math.max(1,Math.round(bmp.height*s)));
+ if(isGray){
+  const g=c.getContext('2d'),id=g.getImageData(0,0,c.width,c.height),d=id.data,N=c.width*c.height,hist=new Uint32Array(256),gr=new Uint8Array(N);
+  for(let i=0;i<N;i++){const v=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;gr[i]=v;hist[v]++}
+  let lo=0,hi=255,acc=0;const cut=Math.floor(N*0.015);
+  for(let i=0;i<256;i++){acc+=hist[i];if(acc>=cut){lo=i;break}}
+  acc=0;for(let i=255;i>=0;i--){acc+=hist[i];if(acc>=cut){hi=i;break}}
+  const sc=255/Math.max(30,hi-lo);
+  for(let i=0;i<N;i++){let v=(gr[i]-lo)*sc;v=v<0?0:v>255?255:v;d[i*4]=d[i*4+1]=d[i*4+2]=v}
+  g.putImageData(id,0,0);
+ }
+ return c;
+}
+function candCanvas(m,dim,isGray){
+ const s=Math.min(1,dim/Math.max(m.width,m.height));
+ const cw=Math.max(1,Math.round(m.width*s)),ch=Math.max(1,Math.round(m.height*s));
+ const c=stepDown(m,cw,ch);
+ if(isGray&&cw>2&&ch>2){
+  const g=c.getContext('2d',{willReadFrequently:true}),id=g.getImageData(0,0,cw,ch),d=id.data,st=new Uint8Array(cw*ch);
+  for(let i=0;i<cw*ch;i++)st[i]=d[i*4];
+  for(let y=1;y<ch-1;y++)for(let x=1;x<cw-1;x++){
+   const i=y*cw+x,v=st[i],bl=(st[i-cw]+st[i+cw]+st[i-1]+st[i+1]+v*4)/8;
+   let o=v+0.4*(v-bl);o=o<0?0:o>255?255:o;d[i*4]=d[i*4+1]=d[i*4+2]=o;
+  }
+  g.putImageData(id,0,0);
+ }
+ return c;
+}
+const encCanvas=(c,mt,q)=>new Promise(r=>c.toBlob(async b=>r(b?{b:new Uint8Array(await b.arrayBuffer()),t:b.type,w:c.width,h:c.height}:null),mt,q));
+function lumaOf(c){
+ const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data,N=c.width*c.height,o=new Float32Array(N);
+ for(let i=0;i<N;i++)o[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)/256;
+ return o;
+}
+function makeRef(m){
+ const s=Math.min(1,640/Math.max(m.width,m.height)),w=Math.max(2,Math.round(m.width*s)),h=Math.max(2,Math.round(m.height*s));
+ return{rw:w,rh:h,y:lumaOf(stepDown(m,w,h))};
+}
+/* quality score in dB: luminance error + edge (gradient) error, measured after the same smooth upscale the decoder uses */
+async function scoreOf(r,ref){
+ let bm;try{bm=await createImageBitmap(new Blob([r.b],{type:r.t}))}catch(_){return -1}
+ const w=ref.rw,h=ref.rh,c=document.createElement('canvas');c.width=w;c.height=h;
+ const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,h);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(bm,0,0,w,h);
+ if(bm.close)bm.close();
+ const y=lumaOf(c),a=ref.y;let m=0,gm=0;
+ for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){
+  const p=j*w+i,e=y[p]-a[p];m+=e*e;
+  const ex=(y[p+1]-y[p])-(a[p+1]-a[p]),ey=(y[p+w]-y[p])-(a[p+w]-a[p]);gm+=ex*ex+ey*ey;
+ }
+ const n=(w-1)*(h-1);
+ return 10*Math.log10(65025/Math.max(1e-3,m/n+gm/n));
+}
+const p2len=n=>23+n+Math.max(1,Math.ceil(n/223))*32;
+/* find the best size+quality mix that fits cap bytes */
+async function fitBest(X,cap){
+ const nameLen=('photo@'+X.origW+'x'+X.origH).length;
+ const tryOne=async(dim,q)=>{
+  const r=await encCanvas(candCanvas(X.master,dim,X.isGray),X.mt,q);
+  if(!r)return null;
+  r.q=q;
+  return p2len(2+nameLen+new TextEncoder().encode(r.t).length+r.b.length+X.extra)<=cap?r:null;
+ };
+ const hiD=Math.max(X.master.width,X.master.height);
+ let best=null;
+ for(const q of[0.4,0.55,0.7]){
+  let lo=40,hi=hiD,f=null;
+  for(let i=0;i<8&&lo<=hi;i++){const mid=Math.round((lo+hi)/2),r=await tryOne(mid,q);if(r){f=r;lo=mid+1}else hi=mid-1}
+  if(!f)continue;
+  f.score=await scoreOf(f,X.ref);
+  if(!best||f.score>best.score)best=f;
+ }
+ if(!best){for(const[d,q]of[[64,.3],[48,.25],[40,.2]]){const r=await tryOne(d,q);if(r){r.score=await scoreOf(r,X.ref);best=r;break}}}
+ if(!best)return null;
+ const dm=Math.max(best.w,best.h);let qLo=best.q,qHi=0.96;
+ for(let i=0;i<5;i++){const qm=(qLo+qHi)/2,r=await tryOne(dm,qm);if(r){r.score=await scoreOf(r,X.ref);if(r.score>=best.score)best=r;qLo=qm}else qHi=qm}
+ return best;
+}
+
+
+/* ===== .pv container (V12): compact, no images, readable only by PaperVault =====
+   "PVV12" + ver(1) + count(u32) + per page: flags(u8) len(u32) crc(u32) body */
+function pvWrite(list){
+ let n=11;for(const p of list)n+=9+p.body.length;
+ const out=new Uint8Array(n),v=new DataView(out.buffer);out.set([0x50,0x56,0x56,0x31,0x32,1],0);v.setUint32(6,list.length);let o=10;
+ for(const p of list){out[o]=p.flags;v.setUint32(o+1,p.body.length);v.setUint32(o+5,crc(p.body));out.set(p.body,o+9);o+=9+p.body.length}
+ return new Blob([out.subarray(0,o)],{type:'application/x-papervault'});
+}
+function pvRead(u8){
+ const m=[0x50,0x56,0x56,0x31,0x32,1];if(u8.length<10||!m.every((x,i)=>u8[i]===x))throw new Error('This is not a PaperVault V12 .pv file.');
+ const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),n=v.getUint32(6),list=[];let o=10;
+ for(let i=0;i<n;i++){if(o+9>u8.length)throw new Error('The .pv file is cut off (page '+(i+1)+').');
+  const fl=u8[o],len=v.getUint32(o+1),c=v.getUint32(o+5);o+=9;if(o+len>u8.length)throw new Error('The .pv file is cut off (page '+(i+1)+').');
+  const body=u8.slice(o,o+len);if(crc(body)!==c)throw new Error('Page '+(i+1)+' of the .pv file is damaged.');list.push({flags:fl,body});o+=len}
+ return list;
+}
+
+/* Secure encrypted .pv: whole container sealed once with AES-256-GCM, key from PBKDF2-SHA256 (300k). Hides page count, names and sizes. */
+const PVS_MAGIC=Uint8Array.of(0x50,0x56,0x53,0x31,0x32,1);
+async function pvKey(pw,salt,use){needCrypto();const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:300000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,[use])}
+async function pvSeal(pw,u8){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:PVS_MAGIC},await pvKey(pw,salt,'encrypt'),u8));
+ return new Blob([PVS_MAGIC,salt,iv,ct],{type:'application/x-papervault'})}
+async function pvUnseal(pw,u8){if(u8.length<6+16+12+16)throw new Error('The .pv file is damaged.');
+ try{return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8.slice(22,34),additionalData:PVS_MAGIC},await pvKey(pw,u8.slice(6,22),'decrypt'),u8.slice(34)))}
+ catch(e){if(e.message&&e.message.includes('secure browser context'))throw e;throw new Error('Wrong password, or the file is damaged.')}}
+async function decodePvFile(f){
+ const h6=new Uint8Array(await f.slice(0,6).arrayBuffer());
+ if(PVS13.every((x,i)=>h6[i]===x)){
+  const pw1=$('#dp').value;if(!pw1)return say('#ds','This is a Secure encrypted .pv file – enter its password and press Decode again.');
+  try{setProg('#decBar',0,'Starting');const r=await pvDecodeStream(f,pw1,(x,t)=>setProg('#decBar',x,t));await showDecodedBlob(r.name,r.mime,r.blob,`Opened .pv file ✓ (${fmtBytes(r.size)})`)}
+  finally{setTimeout(()=>setProg('#decBar',null),700)}
+  return}
+ let raw=new Uint8Array(await f.arrayBuffer());
+ if(PVS_MAGIC.every((x,i)=>raw[i]===x)){const pw0=$('#dp').value;if(!pw0)return say('#ds','This is a Secure encrypted .pv file – enter its password and press Decode again.');say('#ds','Unlocking…',1);await yieldUI();raw=await pvUnseal(pw0,raw)}
+ const list=pvRead(raw);if(!list.length)throw new Error('Empty .pv file.');
+ if(list[0].flags&1){const pw=$('#dp').value;if(!pw)return say('#ds','This .pv file is password protected – enter the password and press Decode again.');
+  try{await dec(pw,list[0].body)}catch(e){return say('#ds','This password does not unlock the file.')}}
+ for(let i=0;i<list.length;i++){
+  if(i%10===0){say('#ds',`Opening .pv page ${i+1}/${list.length}…`,1);await yieldUI()}
+  await finishDecode({flags:list[i].flags,body:list[i].body,fmt:'PaperVault .pv',cell:0,ppc:0});
+ }
+ if(!$('#out').hidden)say('#ds',`Opened .pv file: ${list.length} page(s) restored ✓`,1);
+}
+
+/* ===== V12.8 helpers: progress, multi-method compression, streaming Secure .pv (PVS13) ===== */
+function setProg(sel,frac,text){const b=$(sel);if(!b)return;if(frac==null){b.hidden=true;return}b.hidden=false;b.firstElementChild.style.width=Math.max(0,Math.min(1,frac))*100+'%';b.lastElementChild.textContent=(text?text+' · ':'')+Math.round(Math.max(0,Math.min(1,frac))*100)+'%'}
+const PV_MAX=500*1024*1024,A4_MAX=25*1024*1024,PV_CHUNK=2*1024*1024;
+const PV_Z={1:2,2:6,3:10,4:14},PV_STRIDE={6:1,10:3,14:4};  /* method -> flag value; flag value -> delta stride */
+function dlt(ch,st,dec){const s=st.s,pv=st.prev,out=new Uint8Array(ch.length);
+ for(let i=0;i<ch.length;i++){const p=i<s?pv[i]:(dec?out[i-s]:ch[i-s]);out[i]=dec?(ch[i]+p)&255:(ch[i]-p)&255}
+ const src=dec?out:ch;if(src.length>=s)st.prev=src.slice(src.length-s);else{const n=new Uint8Array(s);n.set(pv.subarray(src.length));n.set(src,s-src.length);st.prev=n}
+ return out}
+const dltStream=(s,dec)=>{const st={s,prev:new Uint8Array(s)};return new TransformStream({transform(ch,c){c.enqueue(dlt(ch,st,dec))}})};
+function pvLooksCompressed(h){const m=(...b)=>b.every((x,i)=>h[i]===x);
+ return m(0xFF,0xD8,0xFF)||m(0x89,0x50,0x4E,0x47)||m(0x50,0x4B,0x03,0x04)||m(0x1F,0x8B)||m(0x37,0x7A,0xBC,0xAF)||m(0x52,0x61,0x72,0x21)||m(0x1A,0x45,0xDF,0xA3)||m(0x4F,0x67,0x67,0x53)||m(0x49,0x44,0x33)||m(0xFF,0xFB)||m(0x42,0x5A,0x68)||m(0xFD,0x37,0x7A,0x58)||(h[4]===0x66&&h[5]===0x74&&h[6]===0x79&&h[7]===0x70)||(m(0x52,0x49,0x46,0x46)&&h[8]===0x57&&h[9]===0x45&&h[10]===0x42&&h[11]===0x50)}
+async function pvDeflateRaw(u8){return streamBytes(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw')))}
+/* returns method 0..4 (0 = store, 1 = deflate, 2/3/4 = delta stride 1/3/4 + deflate). Tries each on a sample. */
+async function pvPickMethod(blobOrU8){
+ if(!('CompressionStream' in window))return 0;
+ const size=blobOrU8.size!==undefined?blobOrU8.size:blobOrU8.length;if(size<64)return 0;
+ const take=(o,n)=>blobOrU8.slice?blobOrU8.slice(o,o+n):blobOrU8.subarray(o,o+n);
+ const head=new Uint8Array(await new Blob([take(0,16)]).arrayBuffer());if(pvLooksCompressed(head))return 0;
+ const parts=[take(0,Math.min(size,786432))];if(size>3*1048576)parts.push(take(Math.floor(size/2),262144));
+ const sample=new Uint8Array(await new Blob(parts).arrayBuffer());
+ let best=0,bestLen=sample.length*0.97;
+ for(let m=1;m<=4;m++){try{
+  const inp=m===1?sample:dlt(sample,{s:PV_STRIDE[PV_Z[m]],prev:new Uint8Array(PV_STRIDE[PV_Z[m]])},false);
+  const L=(await pvDeflateRaw(inp)).length;if(L<bestLen){bestLen=L;best=m}}catch(_){}}
+ return best}
+async function pvUndo(u8,z){if(!z)return u8;const inf=await pvInflate(u8);const sd=PV_STRIDE[z];return sd?dlt(inf,{s:sd,prev:new Uint8Array(sd)},true):inf}
+/* in-memory version used by the A4 path (small payloads) */
+async function pvMaybeCompress(u8){
+ const m=await pvPickMethod(u8);if(!m)return{data:u8,z:0};
+ try{const sd=PV_STRIDE[PV_Z[m]],inp=sd?dlt(u8,{s:sd,prev:new Uint8Array(sd)},false):u8,c=await pvDeflateRaw(inp);return c.length<u8.length*0.97?{data:c,z:PV_Z[m]}:{data:u8,z:0}}catch(_){return{data:u8,z:0}}}
+
+const PVS13=Uint8Array.of(0x50,0x56,0x53,0x31,0x33,1);
+const u32b=n=>Uint8Array.of(n>>>24,(n>>>16)&255,(n>>>8)&255,n&255);
+async function pvKey13(pw,salt,use){needCrypto();const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:300000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,[use])}
+const ivFor=(pre,i)=>{const iv=new Uint8Array(12);iv.set(pre,0);new DataView(iv.buffer).setUint32(8,i>>>0);return iv};
+const aadFor=(hdr,i,fin)=>{const a=new Uint8Array(hdr.length+5);a.set(hdr,0);new DataView(a.buffer).setUint32(hdr.length,i>>>0);a[hdr.length+4]=fin?1:0;return a};
+function pvInnerHeader(name,mime,method,size){const e=new TextEncoder(),n=e.encode(name).slice(0,200),m=e.encode(mime||'application/octet-stream').slice(0,100);
+ const h=new Uint8Array(4+1+8+1+n.length+1+m.length);h.set([0x50,0x56,0x44,0x31,method],0);const v=new DataView(h.buffer);v.setUint32(5,Math.floor(size/4294967296));v.setUint32(9,size>>>0);let o=13;h[o++]=n.length;h.set(n,o);o+=n.length;h[o++]=m.length;h.set(m,o);return h}
+async function pvEncodeStream(f,pw,prog){
+ needCrypto();prog(0,'Choosing compression');await yieldUI();
+ const method=await pvPickMethod(f);
+ const hdr=new Uint8Array(27);hdr.set(PVS13,0);const salt=crypto.getRandomValues(new Uint8Array(16)),pre=crypto.getRandomValues(new Uint8Array(4));hdr.set(salt,6);hdr.set(pre,22);hdr[26]=21;
+ prog(0.01,'Deriving key');await yieldUI();
+ const key=await pvKey13(pw,salt,'encrypt'),CS=PV_CHUNK;
+ let outParts=[hdr],idx=0,held=null,buf=new Uint8Array(CS),fill=0;
+ const emit=async(plain,fin)=>{const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:ivFor(pre,idx),additionalData:aadFor(hdr,idx,fin)},key,plain));idx++;outParts.push(ct);if(outParts.length>=24)outParts=[new Blob(outParts)]};
+ const feed=async bytes=>{let o=0;while(o<bytes.length){if(fill===CS){if(held)await emit(held,false);held=buf;buf=new Uint8Array(CS);fill=0}const n=Math.min(CS-fill,bytes.length-o);buf.set(bytes.subarray(o,o+n),fill);fill+=n;o+=n}};
+ await feed(pvInnerHeader(f.name||'file',f.type,method,f.size));
+ let rd=0,st=f.stream().pipeThrough(new TransformStream({transform(ch,c){rd+=ch.length;c.enqueue(ch)}}));
+ if(method>=2)st=st.pipeThrough(dltStream(PV_STRIDE[PV_Z[method]],false));
+ if(method>=1)st=st.pipeThrough(new CompressionStream('deflate-raw'));
+ const r=st.getReader();let lastUI=0;
+ for(;;){const x=await r.read();if(x.done)break;await feed(x.value);const now=performance.now();if(now-lastUI>120){lastUI=now;prog(0.02+0.96*Math.min(1,rd/Math.max(1,f.size)),method?'Compressing & encrypting':'Encrypting');await yieldUI()}}
+ if(held)await emit(held,false);await emit(buf.subarray(0,fill),true);
+ prog(1,'Done');
+ return{blob:new Blob(outParts,{type:'application/x-papervault'}),method}}
+async function pvDecodeStream(f,pw,prog){
+ const hdr=new Uint8Array(await f.slice(0,27).arrayBuffer());
+ if(hdr.length<27||!PVS13.every((x,i)=>hdr[i]===x))throw new Error('This is not a Secure .pv file.');
+ const salt=hdr.slice(6,22),pre=hdr.slice(22,26),lg=hdr[26];if(lg<16||lg>24)throw new Error('The .pv file header is damaged.');
+ const CS=2**lg,ctLen=CS+16,total=f.size-27;if(total<17)throw new Error('The .pv file is damaged or cut off.');
+ prog(0,'Deriving key');await yieldUI();
+ const key=await pvKey13(pw,salt,'decrypt'),n=Math.ceil(total/ctLen);
+ let outParts=[],gotBytes=0,info=null,sink=null,reading=null,firstErr=null,undo=null;
+ const collect=v=>{let o=v;if(undo)o=dlt(v,undo,true);outParts.push(o);gotBytes+=o.length;if(outParts.length>=24)outParts=[new Blob(outParts)]};
+ for(let i=0;i<n;i++){
+  const start=27+i*ctLen,end=Math.min(f.size,start+ctLen),fin=i===n-1;
+  let plain;try{plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ivFor(pre,i),additionalData:aadFor(hdr,i,fin)},key,await f.slice(start,end).arrayBuffer()))}
+  catch(e){throw new Error(i===0?'Wrong password, or the file is damaged.':'The .pv file is damaged or cut off (piece '+(i+1)+').')}
+  let data=plain;
+  if(!info){if(plain.length<16||plain[0]!==0x50||plain[1]!==0x56||plain[2]!==0x44||plain[3]!==0x31)throw new Error('Unsupported .pv content.');
+   const v=new DataView(plain.buffer,plain.byteOffset,plain.byteLength),d=new TextDecoder();let o=13;const nl=plain[o++],name=d.decode(plain.subarray(o,o+nl));o+=nl;const ml=plain[o++],mime=d.decode(plain.subarray(o,o+ml));o+=ml;
+   info={method:plain[4],size:v.getUint32(5)*4294967296+v.getUint32(9),name,mime};data=plain.subarray(o);
+   if(info.method>=2)undo={s:PV_STRIDE[PV_Z[info.method]],prev:new Uint8Array(PV_STRIDE[PV_Z[info.method]])};
+   if(info.method>=1){const ds=new DecompressionStream('deflate-raw');sink=ds.writable.getWriter();const rr=ds.readable.getReader();reading=(async()=>{try{for(;;){const x=await rr.read();if(x.done)break;collect(x.value)}}catch(e){firstErr=e}})()}}
+  if(info.method>=1){if(firstErr)throw new Error('The .pv content is damaged.');await sink.write(data)}else collect(data.slice());
+  prog((i+1)/n*0.98,'Decrypting');if(i%2===0)await yieldUI();
+ }
+ if(sink){await sink.close();await reading;if(firstErr)throw new Error('The .pv content is damaged.')}
+ if(gotBytes!==info.size)throw new Error('Restored size does not match the file.');
+ prog(1,'Done');
+ return{name:info.name,mime:info.mime,blob:new Blob(outParts,{type:info.mime||'application/octet-stream'}),size:gotBytes}}
+async function showDecodedBlob(name,mime,blob,note){
+ const o=$('#out');clearOut();const vt=videoType(name,mime),url=URL.createObjectURL(vt?blob.slice(0,blob.size,vt):blob);pvOutUrl=url;
+ 
+ if(mime.startsWith('image/')&&blob.size<=30*1024*1024){const im=new Image();im.src=url;im.style.maxWidth='100%';o.append(im)}
+ if(vt)o.append(videoPlayer(url));
+ const a=document.createElement('a');a.href=url;a.download=name;a.textContent=`Download ${name} (${fmtBytes(blob.size)})`;const p=document.createElement('p');p.append(a);o.append(p);o.hidden=false;
+ say('#ds',note||'Restored ✓',1)}
+/* ===== video support ===== */
+const PV_VIDEO_TYPES={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska','3gp':'video/3gpp',avi:'video/x-msvideo',ogv:'video/ogg'};
+function videoType(name,mime){if(mime&&mime.startsWith('video/'))return mime;if(mime&&mime!=='application/octet-stream')return null;const m=/\.([a-z0-9]+)$/i.exec(name||'');return(m&&PV_VIDEO_TYPES[m[1].toLowerCase()])||null}
+function videoPlayer(url){
+ const box=document.createElement('div'),v=document.createElement('video'),info=document.createElement('p');
+ v.className='vplay';v.controls=true;v.playsInline=true;v.preload='metadata';info.className='mu';
+ v.onloadedmetadata=()=>{const d=v.duration,t=isFinite(d)?`${Math.floor(d/60)}:${String(Math.floor(d%60)).padStart(2,'0')}`:'';info.textContent=[t,v.videoWidth?`${v.videoWidth}×${v.videoHeight}`:''].filter(Boolean).join(' · ')};
+ v.onerror=()=>{v.hidden=true;info.textContent='This video format can’t be played here. The file itself is unchanged – you can still encrypt or download it and open it in a video player.'};
+ v.src=url;box.append(v,info);return box}
+let pvOutUrl=null,pvEfUrl=null;
+function clearOut(){$('#out').innerHTML='';if(pvOutUrl){URL.revokeObjectURL(pvOutUrl);pvOutUrl=null}}
+function showPicked(){
+ $('#efPreview').innerHTML='';if(pvEfUrl){URL.revokeObjectURL(pvEfUrl);pvEfUrl=null}
+ const f=$('#ef').files[0],t=f&&videoType(f.name,f.type);if(!t)return;
+ pvEfUrl=URL.createObjectURL(f.slice(0,f.size,t));$('#efPreview').append(videoPlayer(pvEfUrl))}
+$('#ef').addEventListener('change',showPicked);
+let pvKind='file';
+const PV_HELP_FILE=$('#efHelp').textContent;
+function setKind(k){
+ if(k===pvKind||$('#eb').disabled)return;pvKind=k;const v=k==='video';
+ for(const[id,on]of[['#kindFile',!v],['#kindVideo',v]]){$(id).classList.toggle('sel',on);$(id).setAttribute('aria-pressed',on)}
+ const ef=$('#ef');ef.value='';if(v)ef.accept='video/*';else ef.removeAttribute('accept');
+ $('#efLabel').textContent=v?'Video':'Photo or any file';
+ $('#efHelp').textContent=v?'Up to 500 MB. The video is encrypted byte-for-byte (no quality loss), so the .pv is about the same size. To play it again, open the .pv in the Decode tab.':PV_HELP_FILE;
+ if(v)$('#outputFormat').value='pv';$('#outputFormat option[value="png"]').disabled=v;
+ $('#eb').textContent=v?'Encrypt video':'Create output';
+ pvSealedBlob=null;pvGeneratedPages=[];$('#eo').hidden=true;$('#es').textContent='';showFileMeta('#ef','#efMeta','No file selected');showPicked();syncOutputUI()}
+$('#kindFile').onclick=()=>setKind('file');$('#kindVideo').onclick=()=>setKind('video');
+document.querySelectorAll('input[name="pvtab"]').forEach(r=>r.addEventListener('change',()=>document.querySelectorAll('video').forEach(v=>v.pause())));
+const blobB64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.onerror=()=>rej(new Error('Could not read the file.'));fr.readAsDataURL(blob)});
+
+const pvSafeName=n=>(n||'file').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,120)||'file';
+let pvSealedBlob=null,pvOutName='papervault.pv';
+let pvGeneratedPages=[];
+$('#eb').onclick=async()=>{
+ const btn=$('#eb');
+ try{
+  const f=$('#ef').files[0];if(!f)return say('#es','Choose a file first.');
+  const isPvSel=$('#outputFormat').value==='pv';if(f.size>(isPvSel?PV_MAX:A4_MAX))return say('#es',isPvSel?'This file is larger than the 500 MB limit.':'A4 pages hold files up to 25 MB. Use Secure encrypted .pv for bigger files.');
+  if(!isPvSel&&videoType(f.name,f.type))return say('#es','A video is too big for one A4 page. Choose Secure encrypted .pv as the output.');
+  btn.disabled=true;$('#pvBox').hidden=true;say('#es','Checking page capacity…',1);await yieldUI();
+  const pwIn=$('#ep').value,isPvOut=$('#outputFormat').value==='pv';
+  if(isPvOut&&pwIn.length<8)throw new Error('Secure encrypted .pv needs a password of at least 8 characters.');
+  pvSecret=pwIn;pvSealedBlob=null;
+  if(isPvOut){
+   setProg('#encBar',0,'Starting');$('#eo').hidden=true;
+   const r=await pvEncodeStream(f,pwIn,(x,t)=>setProg('#encBar',x,t));
+   pvSealedBlob=r.blob;pvGeneratedPages=[];pvOutName=pvSafeName(f.name)+'.pv';
+   $('#pr').hidden=true;const pv=$('#pagePreview');pv.innerHTML='';
+   setProg('#encBar',1,'Done');setTimeout(()=>setProg('#encBar',null),900);
+  $('#eo').hidden=false;$('#pageInfo').textContent=`Saved as ${pvOutName} · ${fmtBytes(r.blob.size)} (original ${fmtBytes(f.size)}) · ${['no compression','deflate','delta+deflate (bytes)','delta+deflate (RGB)','delta+deflate (RGBA)'][r.method]}. Open it in PaperVault V12 → Decode.`;
+   say('#es',`Ready: ${pvOutName} (${fmtBytes(r.blob.size)})`,1);return;
+  }
+  setProg('#encBar',0.05,'Preparing A4');
+  const pw=pwIn,mode=$('#cs').value,manual=mode!=='auto',choices=manual?[+mode]:AUTO_CELLS;
+  let layout=null;
+  for(const c of choices){const candidate=layV4(c);if(maxP2Body(candidate)>80){layout=candidate;break}}
+  if(!layout)throw new Error('No usable dot layout is available.');
+  const original0=new Uint8Array(await f.arrayBuffer());
+  say('#es','Compressing to save pages…',1);setProg('#encBar',0.2,'Compressing');await yieldUI();
+  const cz=await pvMaybeCompress(original0),original=cz.data,zf=cz.z;
+  let singleBody=pack(f.name,f.type||'application/octet-stream',original);if(pw)singleBody=await enc(pw,singleBody);
+  let pages;
+  if(mkP2(singleBody,(pw?1:0)|zf).length<=Math.floor(layout.T/8)){pages=[mkP2(singleBody,(pw?1:0)|zf)];pvBodies=[{flags:(pw?1:0)|zf,body:singleBody}]}
+  else {
+   if($('#outputFormat').value==='png')throw new Error('This file needs multiple pages. Select Secure encrypted .pv; the A4 page holds one page only.');
+   if(!manual)layout=layV4(choices[choices.length-1]);
+   say('#es',`File is larger than one page. Splitting into independently protected pages at ${layout.cell} cell density…`,1);await yieldUI();
+   pages=await makeMultiPages(f,layout,pw,original,zf);
+  }
+  if(pages.length>1&&$('#outputFormat').value==='png')throw new Error('Multi-page output requires Secure encrypted .pv.');
+  pvGeneratedPages=pages.map(bytes=>({bytes,layout}));
+  const isPv=$('#outputFormat').value==='pv',preview=$('#pagePreview');preview.innerHTML='';$('#pr').hidden=isPv;
+  if(!isPv){const c=document.createElement('canvas');c.id='pg';c.width=$('#resolution').value==='4k'?Math.round(3840*210/297):PW;c.height=$('#resolution').value==='4k'?3840:PH;preview.append(c);draw(pages[0],layout,c,1,pages.length)}
+  $('#eo').hidden=false;$('#pageInfo').textContent=isPv?`Stored in one .pv file (${pages.length} part${pages.length>1?'s':''}). Open it in PaperVault V12 → Decode.`:'A4 portrait PNG. Print at 100% / Actual size; avoid “Fit to page”.';
+  say('#es',`Ready: ${pages.length} page(s), ${fmtBytes(f.size)} original bytes. ${pages.length>1?'All pages are required for exact reassembly.':''} `,1);
+ }catch(e){say('#es','Generation failed: '+e.message);setProg('#encBar',null)}finally{btn.disabled=false;if($('#es').classList.contains('err'))setProg('#encBar',null)}
+};
+
+function draw(bytes,L,c=$('#pg'),pageNo=1,pageCount=1){
+ const g=c.getContext('2d');
+ const is4k=$('#resolution')&&$('#resolution').value==='4k';
+ const targetH=is4k?3840:PH,targetW=is4k?Math.round(3840*210/297):PW,scale=targetH/PH;
+ c.width=targetW;c.height=targetH;g.setTransform(scale,0,0,scale,0,0);
+ g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.fillStyle='#000';
+ const{cell,C,R,w,T,top}=L,x0=Math.floor((PW-C*cell)/2),y0=top;
+ g.fillRect(x0,y0,C*cell,FR*cell);g.fillRect(x0,y0+(R-FR)*cell,C*cell,FR*cell);
+ g.fillRect(x0,y0,FR*cell,R*cell);g.fillRect(x0+(C-FR)*cell,y0,FR*cell,R*cell);
+ const bits=toBits(bytes);let s=12345,on=0;
+ for(let i=0;i<T;i++){
+  let v;if(i<bits.length)v=bits[i];else{s=(s*1103515245+12345)>>>0;v=(s>>>16)&1}
+  if(v){on++;g.fillRect(x0+(EDGE+i%w)*cell,y0+(EDGE+((i/w)|0))*cell,cell,cell)}
+ }
+ g.textAlign='center';g.fillStyle='#000';
+ g.beginPath();g.moveTo(PW/2,24);g.lineTo(PW/2-34,74);g.lineTo(PW/2+34,74);g.fill();
+ g.font='bold 40px sans-serif';g.fillText('TOP – hold this edge up',PW/2,114);
+ g.font='34px sans-serif';g.fillText(`PaperVault V12 · A4 · Page ${pageNo}/${pageCount}`,PW/2,Math.min(PH-24,y0+R*cell+56));
+ return on;
+}
+
+async function streamBytes(stream){const r=stream.getReader(),chunks=[];let total=0;for(;;){const x=await r.read();if(x.done)break;chunks.push(x.value);total+=x.value.length}const out=new Uint8Array(total);let p=0;for(const c of chunks){out.set(c,p);p+=c.length}return out}
+async function generatedBlob(){if($('#outputFormat').value==='pv'){if(!pvSealedBlob)throw new Error('Create the output first.');return pvSealedBlob}if(pvGeneratedPages.length!==1)throw new Error('A4 holds one page only. Use Secure encrypted .pv for bigger files.');return new Promise((resolve,reject)=>$('#pg').toBlob(b=>b?resolve(b):reject(new Error('Could not create PNG')),'image/png'))}
+let pvExportBusy=false;
+$('#pr').onclick=async()=>{if(pvExportBusy)return;pvExportBusy=true;try{const b=await generatedBlob();const u=URL.createObjectURL(b);window.open(u,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){say('#es','Print preparation failed: '+e.message)}finally{pvExportBusy=false}};
+$('#dl').onclick=async()=>{if(pvExportBusy)return;pvExportBusy=true;const btn=$('#dl');btn.disabled=true;try{const b=await generatedBlob(),ext=b.type==='application/x-papervault'?'pv':'png',u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=ext==='pv'?pvOutName:(pvSafeName(($('#ef').files[0]||{}).name||'page').replace(/\.[^.]+$/,'')+'-A4.png');a.style.display='none';document.body.appendChild(a);a.click();a.remove();say('#es',`Download started: ${a.download}`,1);setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){say('#es','Export failed: '+e.message)}finally{btn.disabled=false;pvExportBusy=false}};
+$('#sh').onclick=async()=>{if(pvExportBusy)return;pvExportBusy=true;const btn=$('#sh');btn.disabled=true;try{const b=await generatedBlob(),ext=b.type==='application/x-papervault'?'pv':'png',name=ext==='pv'?pvOutName:(pvSafeName(($('#ef').files[0]||{}).name||'page').replace(/\.[^.]+$/,'')+'-A4.png');if(window.PVBridge&&PVBridge.shareBegin){if(!PVBridge.shareBegin(name))throw new Error('Could not prepare file for sharing.');const CH=3*1024*1024;for(let o=0;o<b.size;o+=CH){if(!PVBridge.shareChunk(await blobB64(b.slice(o,o+CH))))throw new Error('Could not prepare file for sharing.');setProg('#encBar',Math.min(1,(o+CH)/b.size),'Preparing to share');await yieldUI()}setProg('#encBar',null);PVBridge.shareEnd(b.type)}else if(navigator.share&&navigator.canShare){const f=new File([b],name,{type:b.type});if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'PaperVault V12'});else throw new Error('This browser cannot share this file. Use Download instead.')}else throw new Error('Sharing is not available in this browser. Use Download instead.')}catch(e){say('#es','Share failed: '+e.message)}finally{btn.disabled=false;pvExportBusy=false}};
+
+/* ===================== BLUR & 3PX OPTIMIZED DECODER (V4 + LEGACY) ===================== */
+const hom=(p)=>{
+ const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p;
+ const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+ let g=0,h=0;if(dx3||dy3){const d=dx1*dy2-dx2*dy1;if(Math.abs(d)>1e-9){g=(dx3*dy2-dx2*dy3)/d;h=(dx1*dy3-dx3*dy1)/d}}
+ const a=x1-x0+g*x1,b=x3-x0+h*x3,d=y1-y0+g*y1,e=y3-y0+h*y3;
+ return(u,v)=>{const w=g*u+h*v+1;return[(a*u+b*v+x0)/w,(d*u+e*v+y0)/w]};
+};
+
+function bilinear(g,w,h,x,y){
+ if(x<0)x=0;else if(x>w-1)x=w-1;
+ if(y<0)y=0;else if(y>h-1)y=h-1;
+ const x0=x|0,y0=y|0,x1=x0<w-1?x0+1:x0,y1=y0<h-1?y0+1:y0,fx=x-x0,fy=y-y0;
+ const i0=y0*w,i1=y1*w;
+ return(g[i0+x0]*(1-fx)+g[i0+x1]*fx)*(1-fy)+(g[i1+x0]*(1-fx)+g[i1+x1]*fx)*fy;
+}
+
+function quadArea(q){return Math.abs(q.reduce((t,p,i)=>{const n=q[(i+1)%4];return t+p[0]*n[1]-n[0]*p[1]},0))/2}
+function orderCW(pts){
+ const cx=(pts[0][0]+pts[1][0]+pts[2][0]+pts[3][0])/4,cy=(pts[0][1]+pts[1][1]+pts[2][1]+pts[3][1])/4;
+ const s=pts.slice().sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+ let bi=0,bs=1e18;for(let i=0;i<4;i++){const v=s[i][0]+s[i][1];if(v<bs){bs=v;bi=i}}
+ return[0,1,2,3].map(i=>s[(bi+i)%4]);
+}
+
+function solveLinear(A,b){
+ const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+ for(let i=0;i<n;i++){
+  let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;
+  if(Math.abs(M[p][i])<1e-10)return new Array(n).fill(0);
+  [M[i],M[p]]=[M[p],M[i]];
+  const pv=M[i][i];for(let c=i;c<=n;c++)M[i][c]/=pv;
+  for(let r=0;r<n;r++)if(r!==i){const f=M[r][i];for(let c=i;c<=n;c++)M[r][c]-=f*M[i][c]}
+ }
+ return M.map(r=>r[n]);
+}
+
+function detectFrame(gray,w,h){
+ const N=w*h,W1=w+1,I=new Uint32Array(W1*(h+1));
+ for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=gray[y*w+x];I[(y+1)*W1+x+1]=I[y*W1+x+1]+r}}
+ let best=null,bestScore=0;
+ for(const[div,k]of[[24,.88],[36,.85],[16,.93],[20,.96],[28,.78]]){
+  const hf=Math.max(6,Math.round(Math.max(w,h)/div)),bin=new Uint8Array(N);
+  for(let y=0;y<h;y++){
+   const ya=Math.max(0,y-hf),yb=Math.min(h,y+hf+1);
+   for(let x=0;x<w;x++){
+    const xa=Math.max(0,x-hf),xb=Math.min(w,x+hf+1);
+    const m=(I[yb*W1+xb]-I[ya*W1+xb]-I[yb*W1+xa]+I[ya*W1+xa])/((xb-xa)*(yb-ya));
+    bin[y*w+x]=gray[y*w+x]<m*k?1:0;
+   }
+  }
+  const vis=new Uint8Array(N),st=new Int32Array(N);
+  for(let p0=0;p0<N;p0++){
+   if(!bin[p0]||vis[p0])continue;
+   let sp=0,cnt=0,sx=0,sy=0,mnx=w,mxx=0,mny=h,mxy=0;
+   st[sp++]=p0;vis[p0]=1;
+   const pts=[];
+   while(sp){
+    const p=st[--sp],x=p%w,y=(p/w)|0;cnt++;sx+=x;sy+=y;
+    if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y;
+    let bnd=0;
+    if(x>0&&bin[p-1]){if(!vis[p-1]){vis[p-1]=1;st[sp++]=p-1}}else bnd=1;
+    if(x<w-1&&bin[p+1]){if(!vis[p+1]){vis[p+1]=1;st[sp++]=p+1}}else bnd=1;
+    if(y>0&&bin[p-w]){if(!vis[p-w]){vis[p-w]=1;st[sp++]=p-w}}else bnd=1;
+    if(y<h-1&&bin[p+w]){if(!vis[p+w]){vis[p+w]=1;st[sp++]=p+w}}else bnd=1;
+    if(bnd)pts.push(x,y);
+   }
+   const bw=mxx-mnx+1,bh=mxy-mny+1,A=bw*bh;
+   if(cnt<160||A<N*0.03)continue;
+   const fill=cnt/A;
+   if(fill>0.48||fill<0.008)continue;
+   const touchesEdge=(mnx<=1||mny<=1||mxx>=w-2||mxy>=h-2);
+   const cx=sx/cnt,cy=sy/cnt;
+   let pA=[cx,cy],dA=-1;
+   for(let i=0;i<pts.length;i+=2){const dx=pts[i]-cx,dy=pts[i+1]-cy,d=dx*dx+dy*dy;if(d>dA){dA=d;pA=[pts[i],pts[i+1]]}}
+   let pC=pA,dC=-1;
+   for(let i=0;i<pts.length;i+=2){const dx=pts[i]-pA[0],dy=pts[i+1]-pA[1],d=dx*dx+dy*dy;if(d>dC){dC=d;pC=[pts[i],pts[i+1]]}}
+   const ux=pC[0]-pA[0],uy=pC[1]-pA[1];
+   let pB=pA,pD=pA,mx1=-1e18,mn1=1e18;
+   for(let i=0;i<pts.length;i+=2){
+    const cr=ux*(pts[i+1]-pA[1])-uy*(pts[i]-pA[0]);
+    if(cr>mx1){mx1=cr;pB=[pts[i],pts[i+1]]}
+    if(cr<mn1){mn1=cr;pD=[pts[i],pts[i+1]]}
+   }
+   const q=orderCW([pA,pB,pC,pD]),qa=quadArea(q);
+   if(qa<N*0.03)continue;
+   const s0=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),s1=Math.hypot(q[2][0]-q[1][0],q[2][1]-q[1][1]);
+   const s2=Math.hypot(q[3][0]-q[2][0],q[3][1]-q[2][1]),s3=Math.hypot(q[0][0]-q[3][0],q[0][1]-q[3][1]);
+   const asp=Math.max(s0+s2,s1+s3)/Math.max(1,Math.min(s0+s2,s1+s3));
+   if(asp<1.05||asp>2.2)continue;
+   const score=qa*(touchesEdge?0.55:1)*(1/(1+Math.abs(asp-1.39)));
+   if(score>bestScore){bestScore=score;best=q}
+  }
+  if(best&&bestScore>N*0.06)break;
+ }
+ return best;
+}
+
+function sampleBarMid(gray,w,h,px,py,nx,ny,estThick,sStart,sEnd,step,wideSearch){
+ const nSteps=Math.floor((sEnd-sStart)/step)+1,prof=new Float32Array(nSteps);
+ for(let k=0;k<nSteps;k++){const s=sStart+k*step;prof[k]=bilinear(gray,w,h,px+nx*s,py+ny*s)}
+ const kMinLo=Math.max(2,Math.floor((-estThick*(wideSearch?1.9:1.3)-sStart)/step));
+ const kMinHi=Math.min(nSteps-3,Math.ceil((estThick*(wideSearch?2.3:1.3)-sStart)/step));
+ let kMin=kMinLo,minV=256;
+ for(let k=kMinLo;k<=kMinHi;k++)if(prof[k]<minV){minV=prof[k];kMin=k}
+ let wOut=minV,wIn=minV;
+ for(let k=0;k<kMin;k++)if(prof[k]>wOut)wOut=prof[k];
+ const kGapHi=Math.min(nSteps-1,kMin+Math.ceil(estThick*3.2/step));
+ for(let k=kMin+1;k<=kGapHi;k++)if(prof[k]>wIn)wIn=prof[k];
+ if(wOut-minV<7||wIn-minV<7)return null;
+ const thOut=minV+(wOut-minV)*0.5,thIn=minV+(wIn-minV)*0.5;
+ let sOut=null,sIn=null;
+ for(let k=kMin;k>0;k--)if(prof[k-1]>=thOut){const f=(thOut-prof[k])/Math.max(1e-5,prof[k-1]-prof[k]);sOut=sStart+(k-f)*step;break}
+ for(let k=kMin;k<nSteps-1;k++)if(prof[k+1]>=thIn){const f=(thIn-prof[k])/Math.max(1e-5,prof[k+1]-prof[k]);sIn=sStart+(k+f)*step;break}
+ if(sOut===null||sIn===null)return null;
+ return[(sOut+sIn)*0.5,sIn-sOut];
+}
+
+function intersectLines(a1,a2,b1,b2){
+ const x1=a1[0],y1=a1[1],x2=a2[0],y2=a2[1],x3=b1[0],y3=b1[1],x4=b2[0],y4=b2[1];
+ const d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);
+ if(Math.abs(d)<1e-6)return null;
+ const t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d;
+ return[x1+t*(x2-x1),y1+t*(y2-y1)];
+}
+
+function fitCenterlines(gray,w,h,initQuad){
+ let quad=initQuad.map(p=>[p[0],p[1]]),borderRatios=[];
+ for(let iter=0;iter<2;iter++){
+  const cx=(quad[0][0]+quad[1][0]+quad[2][0]+quad[3][0])/4,cy=(quad[0][1]+quad[1][1]+quad[2][1]+quad[3][1])/4;
+  const lines=[];borderRatios=[];
+  for(let side=0;side<4;side++){
+   const A=quad[side],B=quad[(side+1)%4],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);
+   if(len<40)return null;
+   let nx=-dy/len,ny=dx/len;
+   const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+   if(nx*(cx-mx)+ny*(cy-my)<0){nx=-nx;ny=-ny}
+   const estThick=Math.max(2.2,len*0.017);
+   const sStart=iter===0?-Math.max(10,estThick*3.2):-Math.max(6,estThick*2.1);
+   const sEnd=iter===0?Math.max(16,estThick*4.8):Math.max(12,estThick*3.4);
+   const samples=[],NS=56;
+   for(let si=0;si<NS;si++){
+    const t=0.08+0.84*si/(NS-1),px=A[0]+dx*t,py=A[1]+dy*t;
+    const r=sampleBarMid(gray,w,h,px,py,nx,ny,estThick,sStart,sEnd,0.5,iter===0);
+    if(r&&r[1]>=1.1&&r[1]<=len*0.08)samples.push([t,r[0],r[1]]);
+   }
+   if(samples.length<10)return null;
+   const thks=samples.map(s=>s[2]).sort((a,b)=>a-b),medThk=thks[thks.length>>1];
+   borderRatios.push(medThk/len);
+   let cur=samples.filter(s=>Math.abs(s[2]-medThk)<=Math.max(2.0,medThk*0.55));
+   if(cur.length<8)cur=samples;
+   let m=0,c=0;
+   for(let pass=0;pass<3;pass++){
+    let st=0,ss=0,stt=0,sts=0,n=cur.length;
+    for(const[t,s]of cur){st+=t;ss+=s;stt+=t*t;sts+=t*s}
+    const den=n*stt-st*st;if(Math.abs(den)<1e-9)break;
+    m=(n*sts-st*ss)/den;c=(ss-m*st)/n;
+    const tol=Math.max(1.2,medThk*(pass===0?0.50:0.25));
+    const filt=cur.filter(([t,s])=>Math.abs(s-(m*t+c))<=tol);
+    if(filt.length>=8)cur=filt;
+   }
+   lines.push([[A[0]+c*nx,A[1]+c*ny],[B[0]+(m+c)*nx,B[1]+(m+c)*ny]]);
+  }
+  const nq=[
+   intersectLines(lines[3][0],lines[3][1],lines[0][0],lines[0][1]),
+   intersectLines(lines[0][0],lines[0][1],lines[1][0],lines[1][1]),
+   intersectLines(lines[1][0],lines[1][1],lines[2][0],lines[2][1]),
+   intersectLines(lines[2][0],lines[2][1],lines[3][0],lines[3][1])
+  ];
+  if(nq.some(p=>!p))return null;
+  let drift=0;for(let i=0;i<4;i++)drift=Math.max(drift,Math.hypot(nq[i][0]-initQuad[i][0],nq[i][1]-initQuad[i][1]));
+  const avgS=(Math.hypot(initQuad[1][0]-initQuad[0][0],initQuad[1][1]-initQuad[0][1])+Math.hypot(initQuad[2][0]-initQuad[1][0],initQuad[2][1]-initQuad[1][1]))/2;
+  if(drift>avgS*0.12)return null;
+  quad=nq;
+ }
+
+ const mH=hom(quad),bows=[];
+ const sideDefs=[
+  t=>[mH(t,0),mH(t,0.05)],
+  t=>[mH(1,t),mH(0.95,t)],
+  t=>[mH(t,1),mH(0.95,t)],
+  t=>[mH(0,t),mH(0.05,t)]
+ ];
+ for(let s=0;s<4;s++){
+  const A=quad[s],B=quad[(s+1)%4],len=Math.hypot(B[0]-A[0],B[1]-A[1]);
+  const estThick=Math.max(2.2,len*(borderRatios[s]||0.018));
+  const[p0,pIn]=sideDefs[s](0.5),vnx=pIn[0]-p0[0],vny=pIn[1]-p0[1],vn=Math.hypot(vnx,vny)||1;
+  const nx=vnx/vn,ny=vny/vn;
+  const pts=[],NS=44;
+  for(let i=0;i<NS;i++){
+   const t=0.05+0.90*i/(NS-1),[ep]=sideDefs[s](t);
+   const r=sampleBarMid(gray,w,h,ep[0],ep[1],nx,ny,estThick,-Math.max(8,estThick*2.4),Math.max(12,estThick*3.2),0.5,false);
+   if(r)pts.push([t,r[0]]);
+  }
+  let a2=0;
+  if(pts.length>=12){
+   let cur=pts,coef=[0,0,0];
+   for(let pass=0;pass<3;pass++){
+    const ATA=[[0,0,0],[0,0,0],[0,0,0]],ATb=[0,0,0];
+    for(const[t,d]of cur){
+     const f=[1,t,t*t];
+     for(let r=0;r<3;r++){ATb[r]+=f[r]*d;for(let c=0;c<3;c++)ATA[r][c]+=f[r]*f[c]}
+    }
+    coef=solveLinear(ATA,ATb);
+    const tol=Math.max(1.2,estThick*0.28);
+    const filt=cur.filter(([t,d])=>Math.abs(d-(coef[0]+coef[1]*t+coef[2]*t*t))<=tol);
+    if(filt.length>=10)cur=filt;
+   }
+   const maxA2=len*0.18;
+   a2=Math.max(-maxA2,Math.min(maxA2,coef[2]));
+  }
+  bows.push({nx,ny,a2});
+ }
+ const avgRatio=borderRatios.reduce((a,b)=>a+b,0)/borderRatios.length;
+ return{quad,avgRatio,bows};
+}
+
+function makeCurvedMap(quad,bows,rot){
+ const mH=hom(quad);
+ return(u0,v0)=>{
+  const u=rot===0?u0:(1-v0),v=rot===0?v0:u0;
+  let[x,y]=mH(u,v);
+  if(bows){
+   const b0=-bows[0].a2*u*(1-u),b1=-bows[1].a2*v*(1-v),b2=-bows[2].a2*u*(1-u),b3=-bows[3].a2*v*(1-v);
+   x+=(1-v)*b0*bows[0].nx+u*b1*bows[1].nx+v*b2*bows[2].nx+(1-u)*b3*bows[3].nx;
+   y+=(1-v)*b0*bows[0].ny+u*b1*bows[1].ny+v*b2*bows[2].ny+(1-u)*b3*bows[3].ny;
+  }
+  return[x,y];
+ };
+}
+
+function sampleGrid(gray,w,h,mapFn,L0,useCenterline,ppc,warp,phase){
+ const raw=new Float32Array(L0.T),C=L0.C,R=L0.R,gw=L0.w,gh=L0.h;
+ const uDen=useCenterline?(C-3):C,vDen=useCenterline?(R-3):R;
+ const pu=phase?phase[0]:0,pv=phase?phase[1]:0;
+ const uOff=(useCenterline?-1.0:0.5)+pu,vOff=(useCenterline?-1.0:0.5)+pv;
+ const offsets=ppc>=7?[[0,0],[0.14,0],[-0.14,0],[0,0.14],[0,-0.14]]:[[0,0]];
+ const nOff=offsets.length;
+ for(let r=0;r<gh;r++){
+  const gy=EDGE+r;
+  for(let c=0;c<gw;c++){
+   const gx=EDGE+c;
+   let u0=(gx+uOff)/uDen,v0=(gy+vOff)/vDen;
+   if(warp){
+    const[a,b]=warp;
+    u0+=(a[0]+a[1]*u0+a[2]*v0+a[3]*u0*u0+a[4]*u0*v0+a[5]*v0*v0)/uDen;
+    v0+=(b[0]+b[1]*u0+b[2]*v0+b[3]*u0*u0+b[4]*u0*v0+b[5]*v0*v0)/vDen;
+   }
+   let sum=0;
+   for(let k=0;k<nOff;k++){
+    const[X,Y]=mapFn(u0+offsets[k][0]/uDen,v0+offsets[k][1]/vDen);
+    sum+=bilinear(gray,w,h,X,Y);
+   }
+   raw[r*gw+c]=sum/nOff;
+  }
+ }
+ return raw;
+}
+
+function normalizeGrid(raw,gw,gh){
+ const tx=Math.max(2,Math.round(gw/12)),ty=Math.max(2,Math.round(gh/12));
+ const B=new Float32Array(tx*ty),W=new Float32Array(tx*ty);
+ const all=raw.slice().sort();
+ const gB=all[Math.floor(all.length*0.14)],gW=all[Math.floor(all.length*0.86)],gSpan=Math.max(12,gW-gB);
+ const buf=[];
+ for(let jy=0;jy<ty;jy++){
+  const r0=Math.max(0,Math.floor(jy*gh/ty)-2),r1=Math.min(gh,Math.ceil((jy+1)*gh/ty)+2);
+  for(let jx=0;jx<tx;jx++){
+   const c0=Math.max(0,Math.floor(jx*gw/tx)-2),c1=Math.min(gw,Math.ceil((jx+1)*gw/tx)+2);
+   buf.length=0;
+   for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++)buf.push(raw[r*gw+c]);
+   buf.sort((a,b)=>a-b);
+   const lb=buf[Math.floor(buf.length*0.14)],lw=buf[Math.floor(buf.length*0.86)];
+   if(lw-lb<gSpan*0.28){B[jy*tx+jx]=gB;W[jy*tx+jx]=gW}else{B[jy*tx+jx]=lb;W[jy*tx+jx]=lw}
+  }
+ }
+ const norm=new Float32Array(gw*gh);
+ for(let r=0;r<gh;r++){
+  const fy=(r+0.5)*ty/gh-0.5,y0=Math.max(0,Math.min(ty-1,Math.floor(fy))),y1=Math.min(ty-1,y0+1),wy=Math.max(0,Math.min(1,fy-y0));
+  for(let c=0;c<gw;c++){
+   const fx=(c+0.5)*tx/gw-0.5,x0=Math.max(0,Math.min(tx-1,Math.floor(fx))),x1=Math.min(tx-1,x0+1),wx=Math.max(0,Math.min(1,fx-x0));
+   const i00=y0*tx+x0,i10=y0*tx+x1,i01=y1*tx+x0,i11=y1*tx+x1;
+   const bLoc=(B[i00]*(1-wx)+B[i10]*wx)*(1-wy)+(B[i01]*(1-wx)+B[i11]*wx)*wy;
+   const wLoc=(W[i00]*(1-wx)+W[i10]*wx)*(1-wy)+(W[i01]*(1-wx)+W[i11]*wx)*wy;
+   norm[r*gw+c]=(raw[r*gw+c]-bLoc)/Math.max(8,wLoc-bLoc);
+  }
+ }
+ return norm;
+}
+
+function deconvolve2D(norm,gw,gh,beta){
+ if(!beta)return norm;
+ const step=(src,b)=>{
+  const out=new Float32Array(src.length);
+  for(let r=0;r<gh;r++){
+   const rU=r>0?-gw:0,rD=r<gh-1?gw:0;
+   for(let c=0;c<gw;c++){
+    const i=r*gw+c,cL=c>0?-1:0,cR=c<gw-1?1:0,v=src[i];
+    const blur=(4*v+2*(src[i+rU]+src[i+rD]+src[i+cL]+src[i+cR])+(src[i+rU+cL]+src[i+rU+cR]+src[i+rD+cL]+src[i+rD+cR]))/16;
+    out[i]=v+b*(v-blur);
+   }
+  }
+  return out;
+ };
+ let res=step(norm,Math.min(1.15,beta));
+ if(beta>1.15)res=step(res,(beta-1.15)*0.9);
+ return res;
+}
+
+function localMean5(grid,gw,gh){
+ const tmp=new Float32Array(grid.length),out=new Float32Array(grid.length);
+ for(let r=0;r<gh;r++){
+  const row=r*gw;
+  for(let c=0;c<gw;c++){
+   let s=0,n=0;for(let dc=-2;dc<=2;dc++){const cc=c+dc;if(cc>=0&&cc<gw){s+=grid[row+cc];n++}}
+   tmp[row+c]=s/n;
+  }
+ }
+ for(let r=0;r<gh;r++){
+  for(let c=0;c<gw;c++){
+   let s=0,n=0;for(let dr=-2;dr<=2;dr++){const rr=r+dr;if(rr>=0&&rr<gh){s+=tmp[rr*gw+c];n++}}
+   out[r*gw+c]=s/n;
+  }
+ }
+ return out;
+}
+
+function estimateWarp(gray,w,h,mapFn,L0,useCenterline){
+ const C=L0.C,R=L0.R,gw=L0.w,gh=L0.h;
+ const uDen=useCenterline?(C-3):C,vDen=useCenterline?(R-3):R;
+ const uOff=useCenterline?-1.0:0.5,vOff=useCenterline?-1.0:0.5;
+ const NX=4,NY=6,obs=[];
+ const evalPatch=(r0,r1,c0,c1,du,dv)=>{
+  let s=0,s2=0,n=0;
+  for(let r=r0;r<r1;r+=2){
+   const v=(EDGE+r+vOff+dv)/vDen;
+   for(let c=c0;c<c1;c+=2){
+    const u=(EDGE+c+uOff+du)/uDen;
+    const[X,Y]=mapFn(u,v),val=bilinear(gray,w,h,X,Y);
+    s+=val;s2+=val*val;n++;
+   }
+  }
+  const m=s/n;return s2/n-m*m;
+ };
+ for(let py=0;py<NY;py++){
+  const r0=Math.floor(py*gh/NY),r1=Math.floor((py+1)*gh/NY);
+  for(let px=0;px<NX;px++){
+   const c0=Math.floor(px*gw/NX),c1=Math.floor((px+1)*gw/NX);
+   let bdu=0,bdv=0,bv=-1;
+   for(let dv=-0.4;dv<=0.41;dv+=0.2)for(let du=-0.4;du<=0.41;du+=0.2){
+    const v=evalPatch(r0,r1,c0,c1,du,dv);if(v>bv){bv=v;bdu=du;bdv=dv}
+   }
+   let rdu=bdu,rdv=bdv;
+   for(let dv=-0.1;dv<=0.11;dv+=0.1)for(let du=-0.1;du<=0.11;du+=0.1){
+    const ndu=bdu+du,ndv=bdv+dv;if(Math.abs(ndu)>0.48||Math.abs(ndv)>0.48)continue;
+    const v=evalPatch(r0,r1,c0,c1,ndu,ndv);if(v>bv){bv=v;rdu=ndu;rdv=ndv}
+   }
+   obs.push([(EDGE+(c0+c1)/2+uOff)/uDen,(EDGE+(r0+r1)/2+vOff)/vDen,rdu,rdv,1]);
+  }
+ }
+ for(const[u,v]of[[0,0],[1,0],[1,1],[0,1]])obs.push([u,v,0,0,2.5]);
+ const ATA=Array.from({length:6},()=>new Array(6).fill(0)),ATu=new Array(6).fill(0),ATv=new Array(6).fill(0);
+ for(const[u,v,du,dv,wt]of obs){
+  const f=[1,u,v,u*u,u*v,v*v];
+  for(let i=0;i<6;i++){ATu[i]+=wt*f[i]*du;ATv[i]+=wt*f[i]*dv;for(let j=0;j<6;j++)ATA[i][j]+=wt*f[i]*f[j]}
+ }
+ for(let i=0;i<6;i++)ATA[i][i]+=0.15;
+ return[solveLinear(ATA,ATu),solveLinear(ATA,ATv)];
+}
+
+
+/* ===== v6: phase-lock mesh registration =====
+   Phone photos of a 140-cell-wide grid are never a perfect homography (paper bend, lens, frame-fit error of ~1 cell).
+   We find where the cell edges really are, patch by patch, from the photo's own edge energy, and sample there. */
+/* Phase registration: locate cell boundaries from edge energy folded at 1 cell pitch. Returns per-node (du,dv) in cells, in [-.5,.5). */
+function phaseRegister(gray,w,h,mapFn,L0,useCL,opts){
+ opts=opts||{};
+ const C=L0.C,R=L0.R,gw=L0.w,gh=L0.h,uDen=useCL?(C-3):C,vDen=useCL?(R-3):R,uOff=useCL?-1.0:0.5,vOff=useCL?-1.0:0.5;
+ const step=opts.step||6,half=opts.half||9,S=8;
+ const nx=Math.max(2,Math.round(gw/step)+1),ny=Math.max(2,Math.round(gh/step)+1);
+ const du=new Float32Array(nx*ny),dv=new Float32Array(nx*ny),cu=new Float32Array(nx*ny),cv=new Float32Array(nx*ny);
+ const TP=2*Math.PI;
+ for(let j=0;j<ny;j++){const rc=j*(gh-1)/(ny-1);
+  for(let i=0;i<nx;i++){const cc=i*(gw-1)/(nx-1);
+   const r0=Math.max(0,Math.round(rc-half)),r1=Math.min(gh,Math.round(rc+half)+1),c0=Math.max(0,Math.round(cc-half)),c1=Math.min(gw,Math.round(cc+half)+1);
+   let ax=0,bx=0,ay=0,by=0,ex=0,ey=0;
+   // x-direction edges: for every row center, scan s along columns
+   for(let r=r0;r<r1;r++){const v=(EDGE+r+vOff)/vDen;
+    let prev=null;
+    for(let k=c0*S;k<c1*S;k++){const s=k/S; // s in cell units relative to center of cell c=s (center at integer)
+     const[X,Y]=mapFn((EDGE+s+uOff)/uDen,v),val=bilinear(gray,w,h,X,Y);
+     if(prev!==null){const g=Math.abs(val-prev),ph=TP*(s-0.5/S);ax+=g*Math.cos(ph);bx+=g*Math.sin(ph);ex+=g}
+     prev=val;}
+   }
+   for(let c=c0;c<c1;c++){const u=(EDGE+c+uOff)/uDen;let prev=null;
+    for(let k=r0*S;k<r1*S;k++){const s=k/S;
+     const[X,Y]=mapFn(u,(EDGE+s+vOff)/vDen),val=bilinear(gray,w,h,X,Y);
+     if(prev!==null){const g=Math.abs(val-prev),ph=TP*(s-0.5/S);ay+=g*Math.cos(ph);by+=g*Math.sin(ph);ey+=g}
+     prev=val;}
+   }
+   // boundaries expected at s = n+0.5 -> phase angle = TP*0.5 = pi. peak at p: angle(a+ib)=TP*p
+   const pu=Math.atan2(bx,ax)/TP, pv=Math.atan2(by,ay)/TP;
+   let dU=pu-0.5; dU-=Math.round(dU); let dV=pv-0.5; dV-=Math.round(dV);
+   du[j*nx+i]=dU;dv[j*nx+i]=dV;cu[j*nx+i]=Math.hypot(ax,bx)/Math.max(1,ex);cv[j*nx+i]=Math.hypot(ay,by)/Math.max(1,ey);
+  }}
+ return{nx,ny,du,dv,cu,cv,gw,gh,
+  at(c,r){const fx=c*(nx-1)/(gw-1),fy=r*(ny-1)/(gh-1),x0=Math.min(nx-2,Math.max(0,Math.floor(fx))),y0=Math.min(ny-2,Math.max(0,Math.floor(fy))),tx=fx-x0,ty=fy-y0;
+   const g=(A)=>(A[y0*nx+x0]*(1-tx)+A[y0*nx+x0+1]*tx)*(1-ty)+(A[(y0+1)*nx+x0]*(1-tx)+A[(y0+1)*nx+x0+1]*tx)*ty;return[g(du),g(dv)]}};
+}
+
+/* unwrap phase field (values in [-.5,.5)) in 2D by continuity; adds shift (kx,ky) integers later */
+function unwrapField(F,nx,ny,conf){
+ const U=new Float32Array(F.length),wrap=d=>d-Math.round(d);
+ // first column down
+ U[0]=F[0];
+ for(let j=1;j<ny;j++){const prev=U[(j-1)*nx];U[j*nx]=prev+wrap(F[j*nx]-prev)}
+ for(let j=0;j<ny;j++)for(let i=1;i<nx;i++){
+  // predict from left and from above (if available) and take the average prediction for robustness
+  const left=U[j*nx+i-1];let pred=left;
+  if(j>0){const up=U[(j-1)*nx+i];pred=(left+up)/2}
+  U[j*nx+i]=pred+wrap(F[j*nx+i]-pred);
+ }
+ return U;
+}
+function makeMeshFromPhase(reg,kx,ky){
+ const nx=reg.nx,ny=reg.ny,gw=reg.gw,gh=reg.gh;
+ if(!reg._U){reg._U=unwrapField(reg.du,nx,ny);reg._V=unwrapField(reg.dv,nx,ny)}
+ const U=reg._U,V=reg._V;
+ return{at(c,r){const fx=c*(nx-1)/(gw-1),fy=r*(ny-1)/(gh-1),x0=Math.min(nx-2,Math.max(0,Math.floor(fx))),y0=Math.min(ny-2,Math.max(0,Math.floor(fy))),tx=fx-x0,ty=fy-y0;
+  const g=(A)=>(A[y0*nx+x0]*(1-tx)+A[y0*nx+x0+1]*tx)*(1-ty)+(A[(y0+1)*nx+x0]*(1-tx)+A[(y0+1)*nx+x0+1]*tx)*ty;return[g(U)+kx,g(V)+ky]}};
+}
+
+function sampleGridMesh(gray,w,h,mapFn,L0,useCL,mesh,sub){
+ const C=L0.C,R=L0.R,gw=L0.w,gh=L0.h,uDen=useCL?(C-3):C,vDen=useCL?(R-3):R,uOff=useCL?-1.0:0.5,vOff=useCL?-1.0:0.5;
+ const raw=new Float32Array(L0.T),o=sub||[[0,0]];
+ for(let r=0;r<gh;r++)for(let c=0;c<gw;c++){
+  const[a,b]=mesh?mesh.at(c,r):[0,0];let s=0;
+  for(const[ox,oy]of o){const[X,Y]=mapFn((EDGE+c+uOff+a+ox)/uDen,(EDGE+r+vOff+b+oy)/vDen);s+=bilinear(gray,w,h,X,Y)}
+  raw[r*gw+c]=s/o.length;
+ }
+ return raw;
+}
+
+function phaseCoherence(gray,w,h,mapFn,L0,cl){
+ const reg=phaseRegister(gray,w,h,mapFn,L0,cl,{step:Math.max(8,L0.w/3),half:9});
+ let s=0;for(let i=0;i<reg.cu.length;i++)s+=reg.cu[i]+reg.cv[i];
+ return s/(2*reg.cu.length);
+}
+
+function repairPV(body,wantCrc,scores){
+ const baseCrc=crc(body),diff=(baseCrc^wantCrc)>>>0;
+ if(diff===0)return body;
+ const nBits=body.length*8,M=Math.min(30,nBits),idx=[],conf=[];
+ for(let i=0;i<nBits;i++){
+  const sc=Math.abs(scores[88+i]);
+  if(idx.length<M){idx.push(i);conf.push(sc)}
+  else{let mx=0;for(let k=1;k<M;k++)if(conf[k]>conf[mx])mx=k;if(sc<conf[mx]){idx[mx]=i;conf[mx]=sc}}
+ }
+ const syn=new Uint32Array(M),tmp=body.slice();
+ for(let k=0;k<M;k++){
+  const b=idx[k],bi=b>>3,mask=1<<(7-(b&7));
+  tmp[bi]^=mask;syn[k]=((crc(tmp)^baseCrc)>>>0);tmp[bi]^=mask;
+  if(syn[k]===diff){const out=body.slice();out[bi]^=mask;return out}
+ }
+ const pairMap=new Map();
+ for(let i=0;i<M;i++)for(let j=i+1;j<M;j++){
+  const s=(syn[i]^syn[j])>>>0;
+  if(s===diff){const out=body.slice();for(const k of[i,j]){const b=idx[k];out[b>>3]^=1<<(7-(b&7))}return out}
+  pairMap.set(s,(i<<8)|j);
+ }
+ for(let i=0;i<M;i++){
+  const hit=pairMap.get((diff^syn[i])>>>0);
+  if(hit!==undefined){
+   const a=hit>>8,b=hit&255;if(i!==a&&i!==b){
+    const out=body.slice();for(const k of[i,a,b]){const bit=idx[k];out[bit>>3]^=1<<(7-(bit&7))}return out;
+   }
+  }
+ }
+ return null;
+}
+
+function pop8(x){x=x-((x>>1)&0x55);x=(x&0x33)+((x>>2)&0x33);return(x+(x>>4))&0x0f}
+
+function tryDecodeSoft(soft,L0,rev,diag){
+ const T=soft.length;
+ const ks=L0.v===4?[1]:[1,3];
+ for(const K of ks){
+  const B=Math.floor(T/K),cap=Math.floor(B/8);
+  const comb=new Float32Array(B),bits=new Uint8Array(B);
+  if(K===1){
+   for(let i=0;i<B;i++){const v=rev?soft[T-1-i]:soft[i];comb[i]=v;bits[i]=v>0?1:0}
+  }else{
+   for(let i=0;i<B;i++){
+    let s=0;for(let k=0;k<K;k++){const p=k*B+i;s+=rev?soft[T-1-p]:soft[p]}
+    comb[i]=s;bits[i]=s>0?1:0;
+   }
+  }
+  if(cap>=24){
+   const hRS=fromBits(bits,23);
+   let h=rsDecode(hRS,12);
+   if(!h){
+    const hc=[];for(let j=0;j<23;j++){let mn=1e9;for(let k=0;k<8;k++){const v=Math.abs(comb[j*8+k]);if(v<mn)mn=v}hc.push([j,mn])}
+    hc.sort((a,b)=>a[1]-b[1]);
+    h=rsDecode(hRS,12,hc.slice(0,8).map(x=>x[0]));
+   }
+   if(h&&h[0]===0x50&&h[1]===0x32){
+    diag.sawHeader=true;
+    const dv=new DataView(h.buffer),len=dv.getUint32(3),wantCrc=dv.getUint32(7);
+    const nb=Math.max(1,Math.ceil(len/223)),tot=23+len+nb*32;
+    if(len>0&&tot<=cap){
+     const all=fromBits(bits,tot),inter=all.slice(23);
+     const base=Math.floor(len/nb),ext=len%nb,maxCw=base+(ext?1:0)+32;
+     const cws=[],cwPos=[];
+     for(let b=0;b<nb;b++){const sz=base+(b<ext?1:0)+32;cws.push(new Uint8Array(sz));cwPos.push([])}
+     let p=0;
+     for(let c=0;c<maxCw;c++)for(let b=0;b<nb;b++)if(c<cws[b].length){cws[b][c]=inter[p];cwPos[b].push(23+p);p++}
+     const parts=[];let ok=1;
+     for(let b=0;b<nb;b++){
+      let decB=rsDecode(cws[b],32);
+      if(!decB){
+       const bc=cwPos[b].map((byteIdx,j)=>{let mn=1e9;for(let k=0;k<8;k++){const v=Math.abs(comb[byteIdx*8+k]);if(v<mn)mn=v}return[j,mn]});
+       bc.sort((a,b)=>a[1]-b[1]);
+       for(const ec of[12,20,26]){if(ec<cws[b].length){decB=rsDecode(cws[b],32,bc.slice(0,ec).map(x=>x[0]));if(decB)break}}
+      }
+      if(!decB){ok=0;break}
+      parts.push(decB);
+     }
+     if(ok){const body=cat(...parts);if(crc(body)===wantCrc)return{flags:h[2],body,fmt:'Smart RS ECC'}}
+    }
+   }
+  }
+  if(cap>=12&&L0.v===1){
+   const hd=fromBits(bits,11);
+   const mDist=pop8(hd[0]^0x50)+pop8(hd[1]^0x56);
+   if(mDist<=1&&(hd[2]===0||hd[2]===1)){
+    const dv=new DataView(hd.buffer),len=dv.getUint32(3),wantCrc=dv.getUint32(7);
+    if(len>0&&len<=cap-11){
+     if(mDist===0)diag.sawHeader=true;
+     const all=fromBits(bits,11+len),body=all.slice(11);
+     if(crc(body)===wantCrc)return{flags:hd[2],body,fmt:'Legacy PV'};
+     const rep=repairPV(body,wantCrc,comb);
+     if(rep){
+      if(hd[2]&1)return{flags:hd[2],body:rep,fmt:'Legacy PV (repaired)'};
+      try{unpack(rep);return{flags:hd[2],body:rep,fmt:'Legacy PV (repaired)'}}catch{}
+     }
+    }
+   }
+  }
+ }
+ return null;
+}
+
+async function runDecode(bmp,fullQuad,statusSel){
+ const xs=fullQuad.map(p=>p[0]),ys=fullQuad.map(p=>p[1]);
+ const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+ const pad=Math.max(24,Math.round(Math.max(mxx-mnx,mxy-mny)*0.09));
+ const sx=Math.max(0,Math.floor(mnx-pad)),sy=Math.max(0,Math.floor(mny-pad));
+ const sw=Math.min(bmp.width-sx,Math.ceil(mxx-mnx+2*pad)),sh=Math.min(bmp.height-sy,Math.ceil(mxy-mny+2*pad));
+ const cSc=Math.min(1,3000/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*cSc)),h=Math.max(1,Math.round(sh*cSc));
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+ const gx=cv.getContext('2d',{willReadFrequently:true});
+ gx.drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
+ const px=gx.getImageData(0,0,w,h).data,N=w*h,gray=new Uint8Array(N);
+ for(let i=0;i<N;i++)gray[i]=(px[i*4]*77+px[i*4+1]*150+px[i*4+2]*29)>>8;
+
+ const cropQuad=fullQuad.map(([x,y])=>[(x-sx)*cSc,(y-sy)*cSc]);
+ const fit=fitCenterlines(gray,w,h,cropQuad);
+
+ let layouts=ALL_LAYOUTS.slice();
+ if(fit&&fit.avgRatio>0.004&&fit.avgRatio<0.055){
+  const estC=3/fit.avgRatio;
+  layouts.sort((a,b)=>Math.abs(a.C-estC)-Math.abs(b.C-estC));
+ }
+ const qRef=fit?fit.quad:cropQuad;
+ const topL=Math.hypot(qRef[1][0]-qRef[0][0],qRef[1][1]-qRef[0][1]),leftL=Math.hypot(qRef[3][0]-qRef[0][0],qRef[3][1]-qRef[0][1]);
+ const rotPairs=topL<=leftL?[0,1]:[1,0];
+ const ar=quadArea(qRef),Lref=layouts[0],ppc=Math.sqrt(ar/(Lref.C*Lref.R));
+
+ const stages=[];
+ if(fit){
+  stages.push({q:fit.quad,bows:fit.bows,cl:true,warp:false,deep:false,name:'curved-border dewarp'});
+  stages.push({q:fit.quad,bows:fit.bows,cl:true,warp:false,deep:true,name:'heavy-blur deconvolution'});
+  stages.push({q:fit.quad,bows:null,cl:true,warp:false,deep:false,name:'straight centerline'});
+ }
+ stages.push({q:cropQuad,bows:null,cl:false,warp:false,deep:true,name:'outer corners + blur recovery'});
+ if(fit)stages.push({q:fit.quad,bows:fit.bows,cl:true,warp:true,deep:true,name:'2D lens/blur micro-warp'});
+
+ const diag={sawHeader:false};
+
+ /* v6 stage 0: phase-lock mesh (handles drift/warp that the fixed-grid stages below cannot) */
+ {
+  const pst=[];
+  if(fit){pst.push({q:fit.quad,bows:fit.bows,cl:true,name:'phase-lock mesh (curved border)'});pst.push({q:fit.quad,bows:null,cl:true,name:'phase-lock mesh (straight border)'})}
+  pst.push({q:cropQuad,bows:null,cl:false,name:'phase-lock mesh (outer corners)'});
+  const shifts=[[0,0],[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]];
+  const variants=[[0,0.5],[0.6,0.5],[0,0.45],[0,0.55],[1.2,0.5],[0.6,0.42],[0.6,0.58]];
+  for(const st of pst){
+   for(const rot of rotPairs){
+    const m=st.bows?makeCurvedMap(st.q,st.bows,rot):hom([0,1,2,3].map(i=>st.q[(i+rot)%4]));
+    say(statusSel,`Finding dot grid (${st.name})…`,1);await yieldUI();
+    const ranked=layouts.map(L0=>({L0,s:phaseCoherence(gray,w,h,m,L0,st.cl)})).sort((a,b)=>b.s-a.s).slice(0,3);
+    for(const{L0}of ranked){
+     say(statusSel,`Aligning dots (${st.name}, cell ${L0.cell})…`,1);await yieldUI();
+     const reg=phaseRegister(gray,w,h,m,L0,st.cl),curPpc=Math.sqrt(ar/(L0.C*L0.R));
+     const sub=curPpc>=7?[[0,0],[0.14,0],[-0.14,0],[0,0.14],[0,-0.14]]:[[0,0]];
+     const soft=new Float32Array(L0.T);
+     for(const[kx,ky]of shifts){
+      const mesh=makeMeshFromPhase(reg,kx,ky);
+      const raw=sampleGridMesh(gray,w,h,m,L0,st.cl,mesh,sub),norm=normalizeGrid(raw,L0.w,L0.h);
+      const was=diag.sawHeader;diag.sawHeader=false;let vi=0;
+      for(const[beta,th]of variants){
+       if(vi++===1&&!diag.sawHeader)break;
+       const g=deconvolve2D(norm,L0.w,L0.h,beta);
+       for(let i=0;i<L0.T;i++)soft[i]=th-g[i];
+       let r=tryDecodeSoft(soft,L0,false,diag)||tryDecodeSoft(soft,L0,true,diag);
+       if(r)return{...r,ppc:curPpc,cell:L0.cell,fittedFull:fit?fit.quad.map(([x,y])=>[sx+x/cSc,sy+y/cSc]):null};
+      }
+      diag.sawHeader=diag.sawHeader||was;
+     }
+    }
+   }
+  }
+ }
+ for(const st of stages){
+  say(statusSel,`Decoding (${st.name}, ~${ppc.toFixed(1)} px/dot)…`,1);
+  await yieldUI();
+  const tryL=st.deep&&fit?layouts.slice(0,5):layouts;
+  const phases=st.deep?[[0,0],[0.22,0],[-0.22,0],[0,0.22],[0,-0.22]]:[[0,0]];
+  const betas=st.deep?[0.85,1.45,1.85,0.45,0]:[0.75,0,1.25];
+  const gammas=st.deep?[0,0.50,0.85]:[0,0.45];
+  const ths=st.deep?[0.50,0.44,0.56,0.38,0.62]:[0.50,0.45,0.55];
+
+  for(const rot of rotPairs){
+   const m=st.bows?makeCurvedMap(st.q,st.bows,rot):hom([0,1,2,3].map(i=>st.q[(i+rot)%4]));
+   for(const L0 of tryL){
+    const curPpc=Math.sqrt(ar/(L0.C*L0.R));
+    const warp=st.warp?estimateWarp(gray,w,h,m,L0,st.cl):null;
+    const soft=new Float32Array(L0.T);
+    for(const ph of phases){
+     const raw=sampleGrid(gray,w,h,m,L0,st.cl,curPpc,warp,ph);
+     const norm=normalizeGrid(raw,L0.w,L0.h);
+     for(const beta of betas){
+      const decGrid=deconvolve2D(norm,L0.w,L0.h,beta);
+      const lMean=gammas.some(g=>g>0)?localMean5(decGrid,L0.w,L0.h):null;
+      for(const gm of gammas){
+       for(const th of ths){
+        if(gm===0){for(let i=0;i<L0.T;i++)soft[i]=th-decGrid[i]}
+        else{const wG=1-gm;for(let i=0;i<L0.T;i++)soft[i]=(wG*th+gm*lMean[i])-decGrid[i]}
+        let r=tryDecodeSoft(soft,L0,false,diag);
+        if(r)return{...r,ppc:curPpc,cell:L0.cell,fittedFull:fit?fit.quad.map(([x,y])=>[sx+x/cSc,sy+y/cSc]):null};
+        r=tryDecodeSoft(soft,L0,true,diag);
+        if(r)return{...r,ppc:curPpc,cell:L0.cell,fittedFull:fit?fit.quad.map(([x,y])=>[sx+x/cSc,sy+y/cSc]):null};
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+ return{ppc,sawHeader:diag.sawHeader,fittedFull:fit?fit.quad.map(([x,y])=>[sx+x/cSc,sy+y/cSc]):null};
+}
+
+/* Scroll-friendly interactive corner editor + precision nudge controls */
+let curBmp=null,curQuad=null,autoQuad=null,dragIdx=-1,selCorner=0,dispSc=1;
+const dbg=$('#dbg'),dg=dbg.getContext('2d');
+const HCOL=['#e53935','#1e88e5','#43a047','#fb8c00'];
+function syncCornerBtns(){document.querySelectorAll('.cSel').forEach(b=>b.classList.toggle('sel',+b.dataset.i===selCorner))}
+
+function drawOverlay(ptMag){
+ if(!curBmp||!curQuad)return;
+ const maxW=Math.min(840,curBmp.width);
+ const maxH=Math.max(260,Math.round(window.innerHeight*0.52));
+ dispSc=Math.min(maxW/curBmp.width,maxH/curBmp.height,1);
+ dbg.width=Math.max(1,Math.round(curBmp.width*dispSc));
+ dbg.height=Math.max(1,Math.round(curBmp.height*dispSc));
+ dg.drawImage(curBmp,0,0,dbg.width,dbg.height);
+ dg.strokeStyle='#00e676';dg.lineWidth=Math.max(2,dbg.width/240);
+ dg.beginPath();
+ for(let i=0;i<4;i++){const x=curQuad[i][0]*dispSc,y=curQuad[i][1]*dispSc;i?dg.lineTo(x,y):dg.moveTo(x,y)}
+ dg.closePath();dg.stroke();
+ const rad=Math.max(13,Math.min(22,dbg.width/28));
+ for(let i=0;i<4;i++){
+  const x=curQuad[i][0]*dispSc,y=curQuad[i][1]*dispSc;
+  dg.fillStyle=HCOL[i];dg.beginPath();dg.arc(x,y,rad,0,Math.PI*2);dg.fill();
+  dg.strokeStyle=(i===selCorner)?'#ffeb3b':'#fff';
+  dg.lineWidth=(i===selCorner)?3.5:2;dg.stroke();
+  dg.fillStyle='#fff';dg.font=`bold ${Math.round(rad)}px sans-serif`;dg.textAlign='center';dg.textBaseline='middle';
+  dg.fillText(i+1,x,y);
+ }
+ if(ptMag!==undefined&&ptMag>=0){
+  const[fx,fy]=curQuad[ptMag],sz=Math.round(Math.min(dbg.width,dbg.height)*0.30),crop=70;
+  const lx=(fx*dispSc<dbg.width/2)?dbg.width-sz-10:10,ly=10;
+  dg.save();dg.fillStyle='#000';dg.fillRect(lx-2,ly-2,sz+4,sz+4);
+  dg.drawImage(curBmp,fx-crop/2,fy-crop/2,crop,crop,lx,ly,sz,sz);
+  dg.strokeStyle='#00e676';dg.lineWidth=1.5;
+  dg.beginPath();dg.moveTo(lx+sz/2,ly);dg.lineTo(lx+sz/2,ly+sz);dg.moveTo(lx,ly+sz/2);dg.lineTo(lx+sz,ly+sz/2);dg.stroke();
+  dg.restore();
+ }
+}
+
+function evPos(e){
+ const r=dbg.getBoundingClientRect();
+ const cx=e.touches?e.touches[0].clientX:e.clientX;
+ const cy=e.touches?e.touches[0].clientY:e.clientY;
+ return[(cx-r.left)*(dbg.width/r.width)/dispSc,(cy-r.top)*(dbg.height/r.height)/dispSc];
+}
+function hitHandle(x,y){
+ const hitR=Math.max(30,dbg.width/15)/dispSc;
+ let best=-1,bd=hitR;
+ for(let i=0;i<4;i++){const d=Math.hypot(curQuad[i][0]-x,curQuad[i][1]-y);if(d<bd){bd=d;best=i}}
+ return best;
+}
+
+dbg.addEventListener('touchstart',e=>{
+ if(!curQuad||e.touches.length!==1)return;
+ const[x,y]=evPos(e),best=hitHandle(x,y);
+ if(best>=0){e.preventDefault();dragIdx=best;selCorner=best;syncCornerBtns();drawOverlay(dragIdx)}
+},{passive:false});
+dbg.addEventListener('touchmove',e=>{
+ if(dragIdx<0||e.touches.length!==1)return;
+ e.preventDefault();
+ const[x,y]=evPos(e);
+ curQuad[dragIdx]=[Math.max(0,Math.min(curBmp.width-1,x)),Math.max(0,Math.min(curBmp.height-1,y))];
+ drawOverlay(dragIdx);
+},{passive:false});
+dbg.addEventListener('touchend',()=>{if(dragIdx>=0){dragIdx=-1;drawOverlay(-1)}});
+dbg.addEventListener('touchcancel',()=>{if(dragIdx>=0){dragIdx=-1;drawOverlay(-1)}});
+
+dbg.onpointerdown=e=>{
+ if(e.pointerType==='touch'||!curQuad)return;
+ const[x,y]=evPos(e),best=hitHandle(x,y);
+ if(best>=0){dragIdx=best;selCorner=best;syncCornerBtns();dbg.setPointerCapture(e.pointerId);drawOverlay(dragIdx)}
+};
+dbg.onpointermove=e=>{
+ if(e.pointerType==='touch'||dragIdx<0)return;
+ const[x,y]=evPos(e);
+ curQuad[dragIdx]=[Math.max(0,Math.min(curBmp.width-1,x)),Math.max(0,Math.min(curBmp.height-1,y))];
+ drawOverlay(dragIdx);
+};
+dbg.onpointerup=dbg.onpointercancel=e=>{if(e.pointerType!=='touch'&&dragIdx>=0){dragIdx=-1;drawOverlay(-1)}};
+
+document.querySelectorAll('.cSel').forEach(b=>b.onclick=()=>{selCorner=+b.dataset.i;syncCornerBtns();drawOverlay(selCorner)});
+function nudge(dx,dy){
+ if(!curBmp||!curQuad)return;
+ const step=Math.max(2,Math.round(Math.max(curBmp.width,curBmp.height)/600));
+ curQuad[selCorner]=[
+  Math.max(0,Math.min(curBmp.width-1,curQuad[selCorner][0]+dx*step)),
+  Math.max(0,Math.min(curBmp.height-1,curQuad[selCorner][1]+dy*step))
+ ];
+ drawOverlay(selCorner);
+}
+$('#nL').onclick=()=>nudge(-1,0);$('#nR').onclick=()=>nudge(1,0);
+$('#nU').onclick=()=>nudge(0,-1);$('#nD').onclick=()=>nudge(0,1);
+
+function unsharp(c,amt,r){
+ const w=c.width,h=c.height,g=c.getContext('2d'),id=g.getImageData(0,0,w,h),d=id.data,src=new Uint8ClampedArray(d),tmp=new Uint8ClampedArray(w*h*3),win=2*r+1;
+ for(let y=0;y<h;y++)for(let k=0;k<3;k++){
+  let sum=0;const row=y*w;
+  for(let x=-r;x<=r;x++)sum+=src[(row+Math.min(w-1,Math.max(0,x)))*4+k];
+  for(let x=0;x<w;x++){tmp[(row+x)*3+k]=sum/win;sum+=src[(row+Math.min(w-1,x+r+1))*4+k]-src[(row+Math.max(0,x-r))*4+k]}
+ }
+ for(let x=0;x<w;x++)for(let k=0;k<3;k++){
+  let sum=0;
+  for(let y=-r;y<=r;y++)sum+=tmp[(Math.min(h-1,Math.max(0,y))*w+x)*3+k];
+  for(let y=0;y<h;y++){
+   const i=(y*w+x)*4+k,v=src[i];d[i]=v+amt*(v-sum/win);
+   sum+=tmp[(Math.min(h-1,y+r+1)*w+x)*3+k]-tmp[(Math.max(0,y-r)*w+x)*3+k];
+  }
+ }
+ g.putImageData(id,0,0);
+}
+function upscaleTo(img,tw,th){
+ let cur=img,cw=img.naturalWidth||img.width,ch=img.naturalHeight||img.height;const sw=cw,sh=ch;
+ while(cw<tw||ch<th){
+  const nw=Math.min(tw,Math.round(cw*1.6)),nh=Math.min(th,Math.round(ch*1.6));
+  const c=document.createElement('canvas');c.width=nw;c.height=nh;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(cur,0,0,nw,nh);
+  cur=c;cw=nw;ch=nh;
+ }
+ let c=cur;
+ if(cur===img){c=document.createElement('canvas');c.width=tw;c.height=th;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,0,0,tw,th)}
+ unsharp(c,0.7,Math.max(1,Math.min(4,Math.round(Math.max(tw/sw,th/sh)*0.5))));
+ return c;
+}
+async function finishDecode(res){
+ if(!res||!res.body){
+  $('#adjCard').hidden=false;drawOverlay(-1);
+  const hint=res&&res.sawHeader
+   ?'The header WAS found, but severe blur or glare corrupted too many dots inside the grid.'
+   :'The header was not found — align handles 1–4 onto the 4 outer corners of the thick black border below, then tap "Re-Decode".';
+  return say('#ds',`Could not decode (dot size: ~${(res?res.ppc:0).toFixed(1)} px).\n${hint}`);
+ }
+ if(res.fittedFull){curQuad=res.fittedFull;drawOverlay(-1)}
+ let body=res.body;
+ if(res.flags&1){
+  const pw=$('#dp').value;if(!pw)return say('#ds','This page is password protected – enter the password and press Decode again.');
+  let okB=null,lastE=null;
+  try{okB=await dec(pw,body)}catch(e){if(e.message&&e.message.includes('secure browser context'))return say('#ds',e.message)}
+  if(!okB)return say('#ds','Page was read correctly (checksum OK), but this password does not unlock it. It must be exactly the password typed when this page was generated (check spaces, capital letters, similar-looking characters).');
+  body=okB;
+ }
+ let u=unpack(body);const part=parsePartData(u.data);
+ if(part){if(!part.count||part.index>=part.count||part.total>64*1024*1024)throw new Error('Invalid multi-page manifest.');let set=pvParts.get(part.id);if(!set){set={count:part.count,total:part.total,name:u.name,mime:u.mime,z:res.flags&14,parts:new Array(part.count)};pvParts.set(part.id,set)}
+  if(set.count!==part.count||set.total!==part.total)throw new Error('Page set metadata does not match.');set.parts[part.index]=part.chunk;
+  const got=set.parts.filter(Boolean).length;say('#ds',`Page ${part.index+1}/${part.count} accepted. ${got}/${part.count} pages collected. Decode the remaining pages in this same session.`,1);
+  if(got!==part.count)return;
+  const merged=cat(...set.parts);if(merged.length!==set.total)throw new Error('Reassembled file length does not match the page manifest.');u={name:set.name,mime:set.mime,data:await pvUndo(merged,set.z)};pvParts.delete(part.id);
+ }else if(res.flags&14)u={...u,data:await pvUndo(u.data,res.flags&14)};
+ const vt=videoType(u.name,u.mime),blob=new Blob([u.data],{type:vt||u.mime}),url=URL.createObjectURL(blob),o=$('#out');clearOut();pvOutUrl=url;
+ const tag=/^(.*)@(\d+)x(\d+)$/.exec(u.name),stem=tag?tag[1]:u.name;
+ const ext=({'image/webp':'.webp','image/avif':'.avif','image/jpeg':'.jpg','image/png':'.png'})[u.mime]||'';
+ const fname=(stem.includes('.')||!ext)?stem:stem+ext;
+ 
+ if(u.mime.startsWith('image/')){
+  const im=new Image();
+  im.onload=()=>{
+   say('#ds',`Decoded! [${res.fmt}, cell ${res.cell}, ~${res.ppc.toFixed(1)} px/dot · Stored image: ${im.naturalWidth}×${im.naturalHeight} px]`,1);
+   let tw=tag?+tag[2]:im.naturalWidth*3,th=tag?+tag[3]:im.naturalHeight*3;
+   const k=Math.min(1,4096/Math.max(tw,th));tw=Math.round(tw*k);th=Math.round(th*k);
+   const bt=document.createElement('button');bt.type='button';bt.className='go';bt.style.marginTop='8px';bt.textContent=`Rebuild ${tw}×${th} px version`;
+   bt.onclick=async()=>{
+    bt.disabled=true;bt.textContent='Building…';await yieldUI();
+    try{
+     const c=upscaleTo(im,tw,th),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
+     const u2=URL.createObjectURL(blob),a2=document.createElement('a');
+     a2.href=u2;a2.download=`${stem.replace(/\.[^.]+$/,'')}-${tw}x${th}.jpg`;a2.textContent=`Download ${tw}×${th} px JPG`;
+     const p2=document.createElement('p');p2.append(a2);o.append(p2);
+     bt.textContent=`Rebuilt ${tw}×${th} px ✓`;
+    }catch(err){bt.textContent='Failed: '+err.message;bt.disabled=false}
+   };
+   o.append(bt);
+  };
+  im.src=url;o.append(im);
+ }
+ if(vt)o.append(videoPlayer(url));
+ const a=document.createElement('a');a.href=url;a.download=fname;a.textContent=`Download ${fname} (${u.data.length} bytes)`;
+ const p=document.createElement('p');p.append(a);o.append(p);o.hidden=false;
+ say('#ds',`Decoded! [${res.fmt}, cell ${res.cell}, ~${res.ppc.toFixed(1)} px/dot]`,1);
+}
+
+async function decodeImagePage(f,pageLabel=''){
+ if(f.size>25*1024*1024)throw new Error('This scan is larger than the 25 MB safety limit.');
+ say('#ds',`Loading ${pageLabel||'photo'} & finding frame…`,1);await yieldUI();
+ curBmp=await loadImage(f);
+ const pSc=Math.min(1,1200/Math.max(curBmp.width,curBmp.height));
+ const pw=Math.round(curBmp.width*pSc),ph=Math.round(curBmp.height*pSc);
+ const pc=document.createElement('canvas');pc.width=pw;pc.height=ph;
+ const pg=pc.getContext('2d',{willReadFrequently:true});pg.drawImage(curBmp,0,0,pw,ph);
+ const px=pg.getImageData(0,0,pw,ph).data,pGray=new Uint8Array(pw*ph);
+ for(let i=0;i<pw*ph;i++)pGray[i]=(px[i*4]*77+px[i*4+1]*150+px[i*4+2]*29)>>8;
+ const pQuad=detectFrame(pGray,pw,ph);
+ if(!pQuad){
+  autoQuad=[[curBmp.width*.1,curBmp.height*.1],[curBmp.width*.9,curBmp.height*.1],[curBmp.width*.9,curBmp.height*.9],[curBmp.width*.1,curBmp.height*.9]];
+  curQuad=autoQuad.map(p=>[...p]);$('#adjCard').hidden=false;drawOverlay(-1);
+  say('#ds',`Could not auto-detect the frame ${pageLabel}. Use corner correction.`,0);
+  return false;
+ }
+ autoQuad=pQuad.map(([x,y])=>[x/pSc,y/pSc]);curQuad=autoQuad.map(p=>[...p]);
+ $('#adjCard').hidden=false;drawOverlay(-1);
+ const res=await runDecode(curBmp,curQuad,'#ds');await finishDecode(res);return true;
+}
+function bytesToBase64(buffer){const bytes=new Uint8Array(buffer);let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+chunk,bytes.length)));return btoa(binary)}
+function base64ToFile(b64,name,mime){const raw=atob(b64),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return new File([out],name,{type:mime})}
+$('#db').onclick=async()=>{
+ const btn=$('#db');
+ try{
+  const f=$('#df').files[0];if(!f)return say('#ds','Choose a .pv file or a photo first.');
+  btn.disabled=true;$('#out').hidden=true;clearOut();
+  if(/\.(pxv|dvt|pv)$/i.test(f.name)){await decodePvFile(f);return}
+  if(!f.type.startsWith('image/'))throw new Error('Choose a .pv file or an image (JPG, PNG, or WEBP).');
+  await decodeImagePage(f);
+ }catch(e){say('#ds','Error: '+e.message)}finally{btn.disabled=false}
+};
+$('#rdb').onclick=async()=>{
+ const btn=$('#rdb');
+ try{
+  if(!curBmp||!curQuad)return;
+  btn.disabled=true;$('#out').hidden=true;
+  const res=await runDecode(curBmp,orderCW(curQuad),'#ds');
+  await finishDecode(res);
+ }catch(e){say('#ds','Error: '+e.message)}
+ finally{btn.disabled=false}
+};
+$('#rstC').onclick=()=>{if(autoQuad){curQuad=autoQuad.map(p=>[...p]);drawOverlay(-1)}};
+
+
+/* ===================== V8 PROFESSIONAL TOOLS ===================== */
+let pvLastHash='';
+const capBytesForCell=c=>Math.floor(layV4(c).T/8);
+function updateCapacity(){const c=+$('#capDensity').value;$('#capResult').textContent=fmtBytes(capBytesForCell(c))+' (approx.)'}
+$('#capDensity').addEventListener('change',updateCapacity);updateCapacity();
+$('#themeBtn').addEventListener('click',()=>{document.body.classList.toggle('light-mode');const light=document.body.classList.contains('light-mode');$('#themeBtn').textContent=light?'☾ Dark theme':'☀ Light theme';try{localStorage.setItem('pv-theme',light?'light':'dark')}catch(_){}});
+try{if(localStorage.getItem('pv-theme')==='light'){document.body.classList.add('light-mode');$('#themeBtn').textContent='☾ Dark theme'}}catch(_){}
+$('#hashBtn').addEventListener('click',async()=>{
+ const f=$('#hashFile').files[0];if(!f){$('#hashResult').textContent='Choose a file first.';return}
+ const b=$('#hashBtn');b.disabled=true;$('#hashResult').textContent='Calculating…';
+ try{if(!crypto.subtle)throw new Error('Web Crypto is unavailable. Open this file in a secure browser context (HTTPS or localhost).');const digest=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());pvLastHash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');$('#hashResult').textContent=pvLastHash;$('#copyHashBtn').disabled=false}
+ catch(e){$('#hashResult').textContent='Unable to calculate: '+e.message}
+ finally{b.disabled=false}
+});
+$('#copyHashBtn').addEventListener('click',async()=>{if(!pvLastHash)return;try{await navigator.clipboard.writeText(pvLastHash);$('#copyHashBtn').textContent='Copied ✓';setTimeout(()=>$('#copyHashBtn').textContent='Copy hash',1500)}catch(_){$('#hashResult').textContent+=' (Select and copy manually; clipboard permission unavailable.)'}});
+$('#reportBtn').addEventListener('click',()=>{const report=['PaperVault V12 — Professional Edition','Generated: '+new Date().toLocaleString(),'Processing: Local browser only','Latest SHA-256: '+(pvLastHash||'Not calculated'),'Output: Secure encrypted .pv file or A4 page' ,'Integrity: CRC + Reed-Solomon ECC in encoded payload','Note: Lossless recovery is possible only when original file bytes fit within page capacity.'].join('\n');const u=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='PaperVault-V8-session-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('#reportMsg').textContent='Report generated.'});
+$('#batchBtn').addEventListener('click',async()=>{
+ const files=Array.from($('#batchFiles').files||[]);if(!files.length){$('#batchMsg').textContent='Choose one or more files.';return}
+ if(files.length>20){$('#batchMsg').textContent='For browser stability, batch limit is 20 files.';return}
+ const btn=$('#batchBtn'),single=$('#ef'),meta=$('#efMeta');btn.disabled=true;let done=0,failed=0;
+ try{
+  for(const f of files){
+   {const lim=$('#outputFormat').value==='pv'?PV_MAX:A4_MAX;if(f.size>lim){failed++;$('#batchMsg').textContent=`Skipped ${f.name}: exceeds ${Math.round(lim/1048576)} MB.`;continue}}
+   const dt=new DataTransfer();dt.items.add(f);single.files=dt.files;single.dispatchEvent(new Event('change',{bubbles:true}));
+   $('#batchMsg').textContent=`Processing ${done+failed+1}/${files.length}: ${f.name}`;$('#eo').hidden=true;$('#out').hidden=true;
+   $('#eb').click();
+   while($('#eb').disabled)await new Promise(r=>setTimeout(r,60));
+   if(!$('#eo').hidden&&($('#outputFormat').value==='pv'||($('#pg')&&$('#pg').width))&&$('#es').classList.contains('ok')){$('#dl').click();done++}else failed++;
+   await new Promise(r=>setTimeout(r,60));
+  }
+  $('#batchMsg').textContent=`Batch complete: ${done} file(s) created, ${failed} skipped or failed.`;
+ }catch(e){$('#batchMsg').textContent='Batch stopped: '+e.message}
+ finally{btn.disabled=false}
+});
+
+
+function syncOutputUI(){const pv=$('#outputFormat').value==='pv';$('#a4Opts').hidden=pv;document.querySelectorAll('.a4only').forEach(e=>e.hidden=pv);document.querySelectorAll('.pvonly').forEach(e=>e.hidden=!pv);$('#ep').placeholder=pv?'At least 8 characters (required)':'Optional password'}
+$('#outputFormat').addEventListener('change',syncOutputUI);syncOutputUI();
+</script><script>document.querySelectorAll('input[type=password]').forEach(i=>{const b=document.createElement('button');b.type='button';b.className='pwtog';b.textContent='Show';b.onclick=()=>{const s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'};i.insertAdjacentElement('afterend',b)});</script>
+</body></html>
